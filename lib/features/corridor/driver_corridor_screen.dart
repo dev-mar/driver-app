@@ -233,9 +233,18 @@ class _DriverCorridorScreenState extends State<DriverCorridorScreen> {
             const SizedBox(height: 12),
             TextField(
               controller: _code,
-              style: const TextStyle(color: AppColors.textPrimary),
+              keyboardType: TextInputType.number,
+              textInputAction: TextInputAction.done,
+              maxLength: 5,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: const TextStyle(
+                color: AppColors.textPrimary,
+                letterSpacing: 4,
+                fontWeight: FontWeight.w700,
+              ),
               decoration: InputDecoration(
                 labelText: l10n.driverTexiRutaCode,
+                counterText: '',
                 labelStyle: const TextStyle(color: AppColors.textSecondary),
                 filled: true,
                 fillColor: AppColors.inputFill,
@@ -244,7 +253,14 @@ class _DriverCorridorScreenState extends State<DriverCorridorScreen> {
             const SizedBox(height: 8),
             _action(l10n.driverTexiRutaConfirmBoard, () {
               final code = _code.text.trim();
-              return _run(() => _repo.confirmBoarding(trip.tripId, code));
+              if (!RegExp(r'^[0-9]{5}$').hasMatch(code)) {
+                setState(() => _notice = l10n.driverTexiRutaCodeShort);
+                return Future<void>.value();
+              }
+              return _run(() async {
+                await _repo.confirmBoarding(trip.tripId, code);
+                _code.clear();
+              });
             }),
             const SizedBox(height: 8),
             _action(l10n.driverTexiRutaClose, () async {

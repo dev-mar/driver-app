@@ -3062,7 +3062,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get driverTexiRutaOpen => 'Abrir abordaje';
 
   @override
-  String get driverTexiRutaCode => 'Código de la reserva';
+  String get driverTexiRutaCode => '5 números de la reserva';
+
+  @override
+  String get driverTexiRutaCodeShort => 'Escribe los 5 números de la reserva.';
 
   @override
   String get driverTexiRutaConfirmBoard => 'Confirmar subida';

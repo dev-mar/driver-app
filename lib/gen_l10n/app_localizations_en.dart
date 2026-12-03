@@ -3040,7 +3040,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get driverTexiRutaOpen => 'Open boarding';
 
   @override
-  String get driverTexiRutaCode => 'Booking code';
+  String get driverTexiRutaCode => '5-digit booking code';
+
+  @override
+  String get driverTexiRutaCodeShort => 'Enter the 5 numbers of the booking.';
 
   @override
   String get driverTexiRutaConfirmBoard => 'Confirm boarding';

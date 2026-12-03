@@ -5468,8 +5468,14 @@ abstract class AppLocalizations {
   /// No description provided for @driverTexiRutaCode.
   ///
   /// In en, this message translates to:
-  /// **'Booking code'**
+  /// **'5-digit booking code'**
   String get driverTexiRutaCode;
+
+  /// No description provided for @driverTexiRutaCodeShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the 5 numbers of the booking.'**
+  String get driverTexiRutaCodeShort;
 
   /// No description provided for @driverTexiRutaConfirmBoard.
   ///
