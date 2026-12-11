@@ -5,7 +5,6 @@ import '../../core/network/driver_api_client.dart';
 import '../../core/network/driver_profile_api_providers.dart';
 import '../../core/network/request_policy_cache.dart';
 
-/// Snapshot mínimo del perfil conductor para gating operativo (viajes / registro vehículo).
 class DriverOperationalProfile {
   const DriverOperationalProfile({
     this.uuid,
@@ -24,25 +23,18 @@ class DriverOperationalProfile {
   final bool canOperateAsDriver;
   final String registrationPhase;
 
-  /// `true` si falta al menos un paso del alta (KYC, activación o vehículo) según backend.
   final bool needsResumeRegistration;
 
-  /// Forzar asistente `/register?resumeAfterLogin=1` (documentos / activación).
-  /// Si solo falta vehículo (`needs_vehicle_registration`), el router abre `addVehicleOnly`.
   bool get shouldForceRegistrationWizard =>
       needsResumeRegistration &&
       (suggestedClientStep == null || suggestedClientStep! < 4);
 
-  /// Fase canónica del flujo: `identity` | `license` | `activation` | `vehicle_registration` | `complete`.
   final String registrationFlowPhase;
 
-  /// Paso sugerido en la app (0–5, alineado a `DriverRegistrationFlowScreen`).
   final int? suggestedClientStep;
 
-  /// `reference.countries.id` vía localidad del staff; para `registration.country_id` en alta vehículo v2.
   final int? registrationCountryId;
 
-  /// Tras reset de soporte: debe crear una contraseña propia antes de operar.
   final bool mustChangePassword;
 
   factory DriverOperationalProfile.fromJson(Map<String, dynamic> json) {
@@ -123,7 +115,6 @@ final driverOperationalProfileProvider =
   return DriverOperationalProfile.fetch(meProfileService: meProfile);
 });
 
-/// GET autenticado con retry (historial, QA, etc.).
 Future<Response<T>> driverAuthedGetWithRetry<T>({
   required String path,
   required String flow,
@@ -138,12 +129,10 @@ Future<Response<T>> driverAuthedGetWithRetry<T>({
   );
 }
 
-/// Perfil `data` sin Riverpod (resume gate, etc.).
 Future<Map<String, dynamic>> fetchDriverMeProfileData() {
   return DriverMeProfileService(DriverApiClient()).fetchData();
 }
 
-/// Créditos `data` sin Riverpod.
 Future<Map<String, dynamic>> fetchDriverAppCreditsData() {
   return DriverAppCreditsService(DriverApiClient()).fetchData();
 }

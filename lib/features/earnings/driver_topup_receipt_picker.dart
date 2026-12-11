@@ -8,7 +8,6 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../gen_l10n/app_localizations.dart';
 
-/// Tope de un comprobante bancario típico (captura de pantalla / foto de voucher).
 const int kDriverTopupReceiptMaxSourceBytes = 8 * 1024 * 1024;
 const int kDriverTopupReceiptMaxBytes = 600 * 1024;
 const int kDriverTopupReceiptMaxEdge = 1600;
@@ -33,7 +32,6 @@ class DriverTopupReceiptPickResult {
   bool get ok => base64Jpeg != null && base64Jpeg!.isNotEmpty;
 }
 
-/// Galería / archivos del sistema. Sin cámara y sin guardar el permiso.
 Future<DriverTopupReceiptPickResult> pickDriverTopupReceiptFromDevice(
   BuildContext context,
 ) async {
@@ -157,7 +155,7 @@ Future<Uint8List> _toJpeg(XFile file) async {
       keepExif: false,
     );
     if (out != null && out.isNotEmpty) return out;
-  } catch (_) {}
+  } catch (_) {} // ignore: empty_catches
   try {
     final raw = await File(file.path).readAsBytes();
     if (raw.isEmpty) return Uint8List(0);
@@ -169,6 +167,6 @@ Future<Uint8List> _toJpeg(XFile file) async {
       format: CompressFormat.jpeg,
       keepExif: false,
     );
-  } catch (_) {}
+  } catch (_) {} // ignore: empty_catches
   return Uint8List(0);
 }

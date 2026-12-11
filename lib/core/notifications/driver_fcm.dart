@@ -37,7 +37,6 @@ Future<void> setupDriverFirebaseMessaging() async {
     );
   }
 
-  // Android: permiso POST_NOTIFICATIONS tras divulgación al ir online.
   FirebaseMessaging.onMessage.listen((RemoteMessage message) {
     unawaited(
       DriverNotificationService.instance.showFcmForegroundMessage(message),

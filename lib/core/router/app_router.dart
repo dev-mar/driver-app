@@ -21,12 +21,8 @@ import '../../features/notices/driver_notices_screen.dart';
 import '../session/driver_internal_tools_gate.dart';
 import '../storage/driver_secure_storage.dart';
 
-/// Clave de almacenamiento del token de conductor (misma que login).
 const String _kDriverTokenKey = 'driver_token';
 
-/// Rutas principales de la app de conductor.
-/// Si existe [driver_token] en almacenamiento seguro, la app abre en /home;
-/// si no, en /login. Así se evita desloguear al bloquear o minimizar el dispositivo.
 class AppRouter {
   AppRouter._();
 
@@ -80,7 +76,7 @@ class AppRouter {
       if (location == '/login' && hasToken) {
         return DriverRegistrationResumeGate.nextPostAuthLocation();
       }
-      // Con token se permite /register para reanudar (p. ej. solo vehículo) sin cerrar sesión.
+
       if (location == '/home' && hasToken) {
         final pending = await DriverRegistrationResumeGate.registerRedirectFrom(
           location,

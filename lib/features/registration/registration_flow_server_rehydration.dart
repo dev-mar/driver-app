@@ -16,7 +16,6 @@ void registrationSetTextIfEmpty({
   assign(next);
 }
 
-/// Normaliza fechas del backend a `YYYY-MM-DD` (mismo formato que el date picker).
 String? registrationNormalizeIsoDate(String? raw) {
   final s = raw?.trim();
   if (s == null || s.isEmpty) return null;
@@ -32,7 +31,6 @@ String? registrationNormalizeIsoDate(String? raw) {
   return '$y-$m-$d';
 }
 
-/// Extrae la parte local del teléfono a partir de E.164 y el código de país (sin +).
 String? registrationParseLocalPhonePart({
   required String? fullPhone,
   required String? countryPhoneCode,
@@ -49,7 +47,6 @@ String? registrationParseLocalPhonePart({
   return digits.isEmpty ? null : digits;
 }
 
-/// Rellena solo campos vacíos del formulario desde `GET /api/v2/driver/me-profile`.
 void mergeMeProfileIntoRegistrationForm({
   required Map<String, dynamic> profile,
   required RegistrationFlowBindings form,
@@ -125,7 +122,6 @@ void mergeMeProfileIntoRegistrationForm({
   );
 }
 
-/// Rellena campos de vehículo vacíos desde `GET /api/v2/vehicles`.
 void mergeVehicleSummaryIntoRegistrationForm({
   required RegistrationFlowBindings form,
   required String brand,
@@ -167,7 +163,6 @@ void mergeVehicleSummaryIntoRegistrationForm({
   );
 }
 
-/// Heurística: ¿faltan datos visibles en el paso actual y conviene consultar servidor?
 bool registrationFormStepNeedsServerRehydrate({
   required RegistrationFlowBindings form,
   required int step,
@@ -223,7 +218,6 @@ int? registrationParseLicenseDocumentTypeId(Map<String, dynamic> profile) {
   return parsed;
 }
 
-/// Recupera la categoría de licencia registrada (no editable desde perfil).
 void applyLicenseCategoryFromProfile({
   required RegistrationFlowBindings form,
   required List<DriverLicenseCategory> categories,

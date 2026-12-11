@@ -384,8 +384,6 @@ class DriverTripOfferCard extends StatelessWidget {
   }
 }
 
-/// 10, 20, 40 y 60 % del costo actual, redondeados al entero más cercano.
-/// Un incremento de 0 no se ofrece: no superaría el monto del pasajero.
 List<({int percent, int addon})> driverCounterAddons(double base) {
   if (base.isNaN || base.isInfinite || base <= 0) return const [];
   const percents = <int>[10, 20, 40, 60];
@@ -698,7 +696,6 @@ class _CounterStepChip extends StatelessWidget {
   }
 }
 
-/// Origen → destino con distancia y tiempo del viaje sobre la línea.
 class DriverOfferRouteTimeline extends StatelessWidget {
   final String originText;
   final String destinationText;
@@ -846,7 +843,6 @@ class _RouteRail extends StatelessWidget {
   }
 }
 
-/// Pasajero, extras (solo iconos) y ETA/distancia hasta el recojo.
 class DriverOfferPassengerBlock extends StatelessWidget {
   final AppLocalizations l10n;
   final String name;
@@ -1040,7 +1036,6 @@ class _PickupInlineMetric extends StatelessWidget {
   }
 }
 
-/// Chip de métrica (ETA, distancia) en solicitudes de viaje.
 class DriverOfferMetricChip extends StatelessWidget {
   final IconData icon;
   final String label;

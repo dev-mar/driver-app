@@ -3,7 +3,6 @@
 mixin _DriverRealtimeSocketMixin on StateNotifier<DriverRealtimeState> {
   DriverRealtimeController get _rt => this as DriverRealtimeController;
 
-/// Registra todos los listeners Socket.IO del conductor (sin cambiar contrato WS).
 void _bindDriverRealtimeSocketHandlers(
   io.Socket socket,
   Completer<void> completer,
@@ -22,15 +21,14 @@ void _bindDriverRealtimeSocketHandlers(
             unawaited(_rt._handleUnexpectedDisconnectWithTrip());
             return;
           }
-          // Sin viaje activo: el SO suele cortar el WebSocket en segundo plano;
-          // reconectar para no apagar el interruptor ni perder ofertas/FCM.
+
           unawaited(_rt._handleUnexpectedDisconnectWhileAvailable());
         });
-  
+
         socket.onConnect((_) {
           _rt._logVerbose('Socket conectado correctamente.');
           if (!completer.isCompleted) completer.complete();
-          // Alineación con el contrato: al estar online y libre, available.
+
           if (state.activeTrip != null) {
             _rt._setAvailability('busy');
           } else if (state.tripPendingRating == null) {
@@ -40,7 +38,7 @@ void _bindDriverRealtimeSocketHandlers(
           socket.emit('driver:heartbeat', {
             'clientTs': DateTime.now().toIso8601String(),
           });
-          // Reintento seguro de finalizaciÃ³n pendiente.
+
           final pending = _rt._pendingTripCompletedTripId;
           if (pending != null) {
             _rt._logVerbose('Reintentando trip:completed pendiente tripId=$pending');
@@ -141,7 +139,7 @@ void _bindDriverRealtimeSocketHandlers(
             }
           }
         });
-  
+
         socket.on('gps:error', (data) {
           debugPrint('[DRIVER_RT] gps:error data=$data');
           if (data is Map) {
@@ -156,8 +154,7 @@ void _bindDriverRealtimeSocketHandlers(
             }
           }
         });
-  
-        // Listeners de viajes (servidor â†’ conductor).
+
         socket.on('trip:offer', (data) {
           try {
             if (data is! Map) return;
@@ -170,17 +167,15 @@ void _bindDriverRealtimeSocketHandlers(
               );
               return;
             }
-  
+
             _rt._logVerbose(
               'trip:offer recibido tripId=$tripId, source=${newOffer.requestSource}, '
               'price=${newOffer.offeredPrice}, eta=${newOffer.etaMinutes}',
             );
-  
-            // Segundo plano / app cerrada: FCM desde backend (`sendDriverTripOffer`).
-            // En primer plano: beep si el conductor estÃ¡ libre (lista + socket).
+
             final inForeground = DriverAppVisibility.isInForeground.value;
             final isBusy = state.activeTrip != null;
-  
+
             final isNewOffer = _rt.ingestPendingOffer(newOffer);
 
             if (inForeground && isNewOffer && !isBusy) {
@@ -212,7 +207,7 @@ void _bindDriverRealtimeSocketHandlers(
             debugPrint('[DRIVER_RT] Error en trip:passenger_offer_updated: $e');
           }
         });
-  
+
         socket.on('trip:accepted', (data) {
           try {
             if (data is! Map) return;
@@ -227,7 +222,7 @@ void _bindDriverRealtimeSocketHandlers(
             if (data is! Map) return;
             final tripId = data['tripId']?.toString();
             _rt._logVerbose('trip:rejected recibido tripId=$tripId');
-  
+
             if (tripId != null) {
               final updatedOffers = state.pendingOffers
                   .where((offer) => offer.tripId != tripId)
@@ -245,7 +240,7 @@ void _bindDriverRealtimeSocketHandlers(
             debugPrint('[DRIVER_RT] Error manejando trip:rejected: $e');
           }
         });
-  
+
         socket.on('trip:offer_unavailable', (data) {
           try {
             if (data is! Map) return;
@@ -277,7 +272,7 @@ void _bindDriverRealtimeSocketHandlers(
             final message = data['message']?.toString();
             final tripId = data['tripId']?.toString();
             debugPrint('[DRIVER_RT] trip:error code=$code message=$message');
-  
+
             final normalized = code?.trim().toUpperCase();
             final isOfferNoLongerAvailable =
                 normalized == 'OFFER_EXPIRED' ||
@@ -287,7 +282,7 @@ void _bindDriverRealtimeSocketHandlers(
                 normalized == 'TRIP_TAKEN' ||
                 normalized == 'OFFER_ALREADY_TAKEN' ||
                 normalized == 'DRIVER_HAS_ACTIVE_TRIP';
-  
+
             final targetTripId = (tripId != null && tripId.isNotEmpty)
                 ? tripId
                 : state.processingOfferTripId;
@@ -308,7 +303,7 @@ void _bindDriverRealtimeSocketHandlers(
                       .where((offer) => offer.tripId != targetTripId)
                       .toList()
                 : state.pendingOffers;
-  
+
             final isLifecycleFail =
                 normalized == 'INVALID_STATUS_TRANSITION' ||
                 normalized == 'INTERNAL_ERROR' ||
@@ -344,8 +339,7 @@ void _bindDriverRealtimeSocketHandlers(
             debugPrint('[DRIVER_RT] Error manejando trip:error: $e');
           }
         });
-  
-        // Algunos backends envÃ­an un solo evento trip:status con { tripId, status }.
+
         socket.on('trip:status', (data) {
           try {
             if (data is! Map) return;
@@ -368,7 +362,7 @@ void _bindDriverRealtimeSocketHandlers(
             final cleanedPendingOffers = state.pendingOffers
                 .where((o) => o.tripId != tripId)
                 .toList(growable: false);
-  
+
             if (isFinal && pendingContainsTrip && !activeTripMatches) {
               state = state.copyWith(
                 pendingOffers: cleanedPendingOffers,
@@ -380,10 +374,9 @@ void _bindDriverRealtimeSocketHandlers(
               unawaited(_rt._syncDriverForegroundSession());
               return;
             }
-  
+
             if (!activeTripMatches) return;
-            // Actualizamos estado y, si es estado final, sacamos el mapa
-            // inmediatamente para evitar que quede la ruta pintada.
+
             if (isFinal &&
                 (newStatus == 'completed' ||
                     newStatus == 'cancelled' ||
@@ -435,7 +428,7 @@ void _bindDriverRealtimeSocketHandlers(
             debugPrint('[DRIVER_RT] Error manejando trip:status: $e');
           }
         });
-  
+
         void updateActiveTripStatus(String newStatus, [Map? payload]) {
           final current = state.activeTrip;
           if (current == null) return;
@@ -452,7 +445,7 @@ void _bindDriverRealtimeSocketHandlers(
             tripChatErrorCode: chatOk ? state.tripChatErrorCode : null,
           );
         }
-  
+
         socket.on('trip:arrived', (data) {
           try {
             if (data is! Map) return;
@@ -467,7 +460,7 @@ void _bindDriverRealtimeSocketHandlers(
             debugPrint('[DRIVER_RT] Error manejando trip:arrived: $e');
           }
         });
-  
+
         socket.on('trip:started', (data) {
           try {
             if (data is! Map) return;
@@ -482,7 +475,7 @@ void _bindDriverRealtimeSocketHandlers(
             debugPrint('[DRIVER_RT] Error manejando trip:started: $e');
           }
         });
-  
+
         socket.on('trip:completed', (data) {
           try {
             if (data is! Map) return;
@@ -513,7 +506,7 @@ void _bindDriverRealtimeSocketHandlers(
             debugPrint('[DRIVER_RT] Error manejando trip:completed: $e');
           }
         });
-  
+
         socket.on('trip:cancelled', (data) {
           try {
             if (data is! Map) return;
@@ -541,7 +534,7 @@ void _bindDriverRealtimeSocketHandlers(
             debugPrint('[DRIVER_RT] Error manejando trip:cancelled: $e');
           }
         });
-  
+
         socket.on('trip:chat:new', (data) {
           try {
             if (data is! Map) return;
@@ -601,14 +594,14 @@ void _bindDriverRealtimeSocketHandlers(
             debugPrint('[DRIVER_RT] Error manejando trip:chat:new: $e');
           }
         });
-  
+
         socket.on('trip:chat:error', (data) {
           final code =
               (data is Map ? data['code'] : null)?.toString() ??
               'TRIP_CHAT_ERROR';
           state = state.copyWith(tripChatErrorCode: code);
         });
-  
+
         socket.on('trip:arrival_reminder:ack', (data) {
           try {
             if (data is! Map) return;
@@ -623,9 +616,9 @@ void _bindDriverRealtimeSocketHandlers(
               arrivalReminderCooldownUntilMs: until,
               arrivalReminderErrorCode: null,
             );
-          } catch (_) {}
+          } catch (_) {} // ignore: empty_catches
         });
-  
+
         socket.on('trip:arrival_reminder:error', (data) {
           try {
             if (data is! Map) return;
@@ -642,7 +635,7 @@ void _bindDriverRealtimeSocketHandlers(
               arrivalReminderErrorCode: code,
               arrivalReminderCooldownUntilMs: until,
             );
-          } catch (_) {}
+          } catch (_) {} // ignore: empty_catches
         });
 
         socket.on('trip:passenger_en_route', (data) {
@@ -686,7 +679,7 @@ void _bindDriverRealtimeSocketHandlers(
             debugPrint('[DRIVER_RT] Error manejando trip:pickup_grace: $e');
           }
         });
-  
+
         socket.on('connection:ack', (data) {
           try {
             if (data is! Map || data['ok'] != true) return;
@@ -849,8 +842,7 @@ void _bindDriverRealtimeSocketHandlers(
                           .trim();
                   if (tripId != null) {
                 final serverStillActive = !isFinal;
-                // Un viaje que el servidor sigue atendiendo se recupera aunque
-                // el cliente haya abierto calificación por error.
+
                 if (!serverStillActive && _rt._shouldIgnoreRestoreTrip(tripId)) {
                   final keepRating = state.tripPendingRating;
                   state = state.copyWith(
@@ -890,7 +882,7 @@ void _bindDriverRealtimeSocketHandlers(
                     ),
                     activeTripData,
                   );
-                  // El ack a veces trae solo status/coords; no pisar direcciÃ³n/pasajero ya mostrados.
+
                   final mergedTrip =
                       (existingTrip != null && existingTrip.tripId == tripId)
                       ? applyPickupWaitFromPayload(
@@ -934,9 +926,7 @@ void _bindDriverRealtimeSocketHandlers(
                           activeTripData,
                         )
                       : parsedTrip;
-  
-                  // El servidor manda la verdad. Una calificación local no puede
-                  // tapar un viaje que sigue en accepted/arrived/started.
+
                   final existingPending = state.tripPendingRating;
                   final samePending =
                       existingPending != null && existingPending.tripId == tripId;

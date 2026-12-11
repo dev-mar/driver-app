@@ -215,7 +215,6 @@ class _DriverPickupWaitClockState extends State<DriverPickupWaitClock> {
   }
 }
 
-/// Franja in-app: el pasajero pulsó «Ya salgo». Visible con la card abierta o cerrada.
 class DriverPassengerEnRouteBanner extends StatelessWidget {
   const DriverPassengerEnRouteBanner({super.key});
 

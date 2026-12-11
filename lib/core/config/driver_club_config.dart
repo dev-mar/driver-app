@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Landing pública del Club (copy largo / cómo optar).
-/// Override: `--dart-define=TEXI_DRIVER_CLUB_LANDING_URL=https://…/es/drivers/`
 class DriverClubConfig {
   DriverClubConfig._();
 
@@ -13,7 +11,6 @@ class DriverClubConfig {
   static const String _esDefault = 'https://www.taxitexi.com/es/drivers/';
   static const String _enDefault = 'https://www.taxitexi.com/en/drivers/';
 
-  /// Listado prod en Play Store (compartir código Club; no el flavor `.dev`).
   static const String playStoreUrl =
       'https://play.google.com/store/apps/details?id=com.taxitexi.texi_driver_app';
 

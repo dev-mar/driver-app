@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +9,9 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_foundation.dart';
 import '../../core/ui/driver_ui_states.dart';
 import '../../gen_l10n/app_localizations.dart';
+import '../registration/driver_registration_models.dart';
+import '../registration/driver_registration_repository.dart';
+import '../registration/operating_country.dart';
 import '../registration/registration_flow_helpers.dart';
 import '../registration/registration_passenger_upgrade_otp_dialog.dart';
 import 'driver_password_reset_repository.dart';
@@ -43,6 +48,7 @@ class _DriverPasswordResetScreenState extends State<DriverPasswordResetScreen> {
   String? _emailMasked;
   bool _loading = false;
   bool _obscure = true;
+  List<GeoCountry> _loginCountries = const [];
 
   @override
   void initState() {
@@ -51,6 +57,7 @@ class _DriverPasswordResetScreenState extends State<DriverPasswordResetScreen> {
         ? '+591'
         : widget.initialCountryCode.trim();
     _phoneController.text = widget.initialPhoneLocal;
+    unawaited(_loadLoginCountries());
   }
 
   @override
@@ -62,6 +69,31 @@ class _DriverPasswordResetScreenState extends State<DriverPasswordResetScreen> {
     _passwordController.dispose();
     _password2Controller.dispose();
     super.dispose();
+  }
+
+  bool get _boliviaDial {
+    final dial = countryDialDigits(_countryCodeController.text);
+    return dial.isEmpty || dial == '591';
+  }
+
+  bool _phoneOk() {
+    return loginLocalPhoneMatches(
+      raw: _phoneController.text,
+      dialCode: _countryCodeController.text,
+      countries: _loginCountries,
+    );
+  }
+
+  Future<void> _loadLoginCountries() async {
+    try {
+      final open = driverLoginCountries(
+        await DriverRegistrationRepository().fetchCountries(),
+      );
+      if (!mounted) return;
+      setState(() => _loginCountries = open);
+    } on Object {
+      return;
+    }
   }
 
   String get _fullPhone {
@@ -121,7 +153,7 @@ class _DriverPasswordResetScreenState extends State<DriverPasswordResetScreen> {
   }
 
   Future<void> _startWhatsApp(AppLocalizations l10n) async {
-    if (!isValidBoliviaLocalMobile(_phoneController.text)) {
+    if (!_phoneOk()) {
       setState(() => _error = l10n.driverRegValidationBoliviaPhoneInvalid);
       return;
     }
@@ -182,7 +214,7 @@ class _DriverPasswordResetScreenState extends State<DriverPasswordResetScreen> {
   }
 
   Future<void> _startEmail(AppLocalizations l10n, {String? email}) async {
-    if (!isValidBoliviaLocalMobile(_phoneController.text)) {
+    if (!_phoneOk()) {
       setState(() => _error = l10n.driverRegValidationBoliviaPhoneInvalid);
       return;
     }
@@ -324,10 +356,15 @@ class _DriverPasswordResetScreenState extends State<DriverPasswordResetScreen> {
                             hint: l10n.driverLoginPhoneHint,
                           ),
                           keyboardType: TextInputType.phone,
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            const BoliviaLocalPhoneInputFormatter(),
-                          ],
+                          inputFormatters: _boliviaDial
+                              ? [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  const BoliviaLocalPhoneInputFormatter(),
+                                ]
+                              : [
+                                  FilteringTextInputFormatter.digitsOnly,
+                                  LengthLimitingTextInputFormatter(15),
+                                ],
                         ),
                       ),
                     ],

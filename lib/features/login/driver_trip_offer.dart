@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-/// Origen de la oferta (`trip:offer` / FCM). Aditivo; ausente = flujo app pasajero.
 abstract final class DriverTripOfferSource {
   static const String adminWebDispatch = 'admin_web_dispatch';
   static const String passengerApp = 'passenger_app';
@@ -23,14 +22,13 @@ double? _asDouble(dynamic value) {
   return null;
 }
 
-/// Modelo de la oferta de viaje (trip:offer) recibida por el conductor.
 class DriverTripOffer {
   final String tripId;
   final double? offeredPrice;
   final double? etaMinutes;
   final double? etaToDestinationMinutes;
   final double? distanceToPickupKm;
-  /// Mismo pasajero en dos tarjetas: la solicitud nueva reemplaza la anterior.
+
   final String? passengerIdentityUserId;
   final DateTime? tripCreatedAt;
   final String? passengerName;
@@ -40,44 +38,32 @@ class DriverTripOffer {
   final String? destinationAddress;
   final double? tripDistanceKm;
 
-  /// `admin_web_dispatch` | `passenger_app` (u omitido).
   final String? requestSource;
 
-  /// `targeted_driver` | `broadcast_match`.
   final String? dispatchMode;
 
-  /// `cash` | `qr`. Ausente = efectivo.
   final String paymentMethod;
 
-  /// Preferencias informativas. Ausente = ninguno.
   final List<String> tripExtras;
 
-  /// Requerimientos especiales (con recargo). Ausente = ninguno.
   final List<String> tripSpecials;
 
-  /// Aditivo: lo que el pasajero paga en efectivo si hay beneficio TEXIAPP.
   final double? cashDuePassenger;
 
-  /// Aditivo: lo que TEXIAPP cubre al conductor.
   final double? companyGuaranteeToDriver;
 
-  /// Aditivo: descuento aplicado. Ausente = sin promo.
   final double? promoDiscountAmount;
 
-  /// Aditivo: monto de apoyo TEXIAPP (referidos pasajero).
   final double? supportAmount;
 
-  /// Aditivo: `passenger_referral` cuando el abono es de la empresa (no créditos).
   final String? supportSource;
 
-  /// Aditivo: coords para previsualizar la ruta. Ausentes = hoja sin mapa.
   final double? pickupLat;
   final double? pickupLng;
   final double? destinationLat;
   final double? destinationLng;
   final String? routeOverviewEncoded;
 
-  /// Si es true, la zona del recojo permite contraoferta. Ausente = false.
   final bool negotiationEnabled;
 
   const DriverTripOffer({
@@ -177,7 +163,6 @@ class DriverTripOffer {
   }
 }
 
-/// Construye [DriverTripOffer] desde payload socket o FCM (camelCase backend).
 DriverTripOffer driverTripOfferFromMap(Map<dynamic, dynamic> data) {
   final tripId = data['tripId']?.toString().trim() ?? '';
   final passengerNameRaw = data['passengerName']?.toString().trim();
@@ -299,12 +284,10 @@ String normalizeDriverTripSpecialCode(dynamic raw) {
   return allowed.contains(v) ? v : '';
 }
 
-/// Parsea `tripExtras` desde socket (lista) o FCM (JSON string). Ausente = [].
 List<String> parseDriverTripExtras(dynamic raw) {
   return _parseDriverAddonList(raw, normalizeDriverTripExtraCode);
 }
 
-/// Parsea `tripSpecials` desde socket (lista) o FCM (JSON string). Ausente = [].
 List<String> parseDriverTripSpecials(dynamic raw) {
   return _parseDriverAddonList(raw, normalizeDriverTripSpecialCode);
 }

@@ -448,7 +448,6 @@ class _ProfileHeaderCard extends StatelessWidget {
   }
 }
 
-/// Avatar con borde tipo “ring”, foto de red o iniciales elegantes si falla o no hay URL.
 class _PremiumProfileAvatar extends StatelessWidget {
   const _PremiumProfileAvatar({required this.profile, required this.l10n});
 
@@ -464,8 +463,7 @@ class _PremiumProfileAvatar extends StatelessWidget {
       if (url == null || url.isEmpty) {
         return _InitialsAvatar(profile: profile, size: size, l10n: l10n);
       }
-      // Backend suele devolver Base64 como data URL (`resolvePictureForClient`);
-      // `Image.network` no carga esquema `data:`.
+
       if (url.startsWith('data:') && url.contains('base64,')) {
         try {
           final i = url.indexOf('base64,');
@@ -1184,7 +1182,6 @@ class _ProfileLoadingStateState extends State<_ProfileLoadingState>
   }
 }
 
-/// Bloque placeholder con brillo animado (pulso suave tipo apps premium).
 class _SkeletonBlock extends StatelessWidget {
   const _SkeletonBlock({required this.height, required this.baseColor});
 
@@ -1220,7 +1217,6 @@ class _SkeletonBlock extends StatelessWidget {
   }
 }
 
-/// Entrada suave escalonada al cargar el perfil (estilo apps modernas).
 class _StaggeredFadeSlide extends StatefulWidget {
   const _StaggeredFadeSlide({required this.index, required this.child});
 

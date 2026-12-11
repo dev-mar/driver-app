@@ -6,8 +6,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/ui/texi_circular_avatar.dart';
 import '../../login/driver_realtime_state.dart';
 
-/// URL usable de `GET /api/v2/driver/me-profile` (`picture_profile`).
-/// Si la firma ya venció, devuelve null para no pintar una imagen rota.
 String? driverHomeMeProfilePictureUrl(Map<String, dynamic>? data) {
   if (data == null) return null;
   final raw = data['picture_profile']?.toString().trim() ?? '';
@@ -74,7 +72,6 @@ Widget buildDriverHomeMiniProfileAvatar(
   );
 }
 
-/// Foto de sesión (socket) si sigue vigente; si no, la del perfil ya cargado.
 String? _usableDriverPicture({
   required String? primary,
   required DateTime? primaryExpiresAt,

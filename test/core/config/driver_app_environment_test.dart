@@ -3,7 +3,7 @@ import 'package:texi_driver_app/core/config/driver_app_environment.dart';
 
 void main() {
   test('dev default backend apunta a api.dev cuando no hay override', () {
-    // En `flutter test`, kDebugMode == true → entorno dev.
+
     expect(DriverAppEnvironment.isDev, isTrue);
     expect(
       DriverAppEnvironment.backendBaseUrl,

@@ -6,7 +6,6 @@ import '../storage/driver_secure_storage.dart';
 import 'driver_http_resilience.dart';
 import 'driver_session_guard.dart';
 
-/// Cliente HTTP autenticado del conductor (Bearer + retry + telemetría).
 class DriverApiClient {
   DriverApiClient({
     String? baseUrl,
@@ -17,7 +16,6 @@ class DriverApiClient {
   static const String tokenStorageKey = 'driver_token';
   static const String refreshTokenStorageKey = 'driver_refresh_token';
 
-  /// Dio sin Bearer (login, refresh).
   static Dio createPublicDio({
     String? baseUrl,
     Duration connectTimeout = const Duration(seconds: 15),
@@ -36,7 +34,6 @@ class DriverApiClient {
     );
   }
 
-  /// Geo/registro: solo Accept (sin Content-Type forzado).
   static Dio createGeoDio({
     String? baseUrl,
     Duration connectTimeout = const Duration(seconds: 20),
@@ -52,7 +49,6 @@ class DriverApiClient {
     );
   }
 
-  /// Registro usuario/vehículo (payloads JSON grandes, timeout largo).
   static Dio createUsersDio({
     String? baseUrl,
     List<Interceptor> interceptors = const [],
@@ -142,7 +138,6 @@ class DriverApiClient {
     );
   }
 
-  /// DELETE autenticado (p. ej. eliminación de cuenta). Sin retry por defecto.
   Future<Response<T>> deleteWithRetry<T>({
     required String path,
     required String flow,
@@ -165,7 +160,6 @@ class DriverApiClient {
     );
   }
 
-  /// POST público sin Bearer (login, refresh). Sin retry — feedback inmediato al usuario.
   Future<Response<T>> postPublic<T>({
     required String path,
     Object? data,
@@ -180,7 +174,6 @@ class DriverApiClient {
     return dio.post<T>(path, data: data);
   }
 
-  /// Renueva access token vía `POST /api/v2/auth/refresh`. Devuelve `false` si falla.
   Future<bool> tryRefreshSession() async {
     final refreshToken = await DriverSecureStorage.read(refreshTokenStorageKey);
     if (refreshToken == null || refreshToken.isEmpty) return false;
@@ -213,7 +206,6 @@ class DriverApiClient {
     }
   }
 
-  /// Parsea envelope `{ success, data }` o lanza [DriverApiResponseException].
   static Map<String, dynamic> parseSuccessData(Map<String, dynamic>? root) {
     if (root == null) {
       throw const DriverApiResponseException('empty_response');

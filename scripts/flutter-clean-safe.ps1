@@ -1,14 +1,3 @@
-# Detiene daemons de Gradle (suelen bloquear archivos .dex en build\) y ejecuta flutter clean.
-# El error "Failed to remove build" en Windows NO viene del código de UCrop; es un archivo
-# en uso por java/Gradle, Android Studio, antivirus, o un flutter build en curso.
-#
-# Uso (desde texi_driver_app):
-#   .\scripts\flutter-clean-safe.ps1
-# Si sigue fallando, cerrá Android Studio por completo y:
-#   .\scripts\flutter-clean-safe.ps1 -KillGradleJava
-#
-# JAVA_HOME: si no está definido, se intenta el JBR típico de Android Studio.
-
 param(
   [switch]$KillGradleJava
 )

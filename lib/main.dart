@@ -53,7 +53,6 @@ class _TexiDriverAppState extends ConsumerState<TexiDriverApp>
     });
   }
 
-  /// App terminada: el usuario abre desde el icono de la notificación.
   Future<void> _consumeInitialFcmMessage() async {
     final msg = await FirebaseMessaging.instance.getInitialMessage();
     if (msg == null) return;
@@ -91,5 +90,4 @@ class _TexiDriverAppState extends ConsumerState<TexiDriverApp>
     );
   }
 }
-
 

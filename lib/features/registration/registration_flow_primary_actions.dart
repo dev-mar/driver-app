@@ -13,6 +13,7 @@ import '../login/driver_login_controller.dart';
 import '../login/driver_realtime_controller.dart';
 import '../session/driver_operational_profile.dart';
 import 'driver_registration_controller.dart';
+import 'operating_country.dart';
 import 'driver_registration_draft_media_store.dart';
 import 'driver_registration_draft_store.dart';
 import 'registration_flow_bindings.dart';
@@ -82,7 +83,7 @@ Future<void> handleRegistrationPrimaryAction({
         }
         return;
       }
-      if (!flow.isBoliviaSelected) {
+      if (!flow.registrationOpen) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(l10n.driverRegSnackSelectCountryCoverage),
@@ -91,7 +92,14 @@ Future<void> handleRegistrationPrimaryAction({
         );
         return;
       }
-      if (!isValidBoliviaLocalMobile(form.phoneLocalCtrl.text)) {
+      final selected = flow.selectedCountry;
+      final foreignRule = selected != null && !countryIsBolivia(selected)
+          ? phoneRuleForRegistration(selected)
+          : null;
+      final phoneOk = foreignRule != null
+          ? localPhoneMatchesRule(form.phoneLocalCtrl.text, foreignRule)
+          : isValidBoliviaLocalMobile(form.phoneLocalCtrl.text);
+      if (!phoneOk) {
         onInvalidStepValidation();
         return;
       }

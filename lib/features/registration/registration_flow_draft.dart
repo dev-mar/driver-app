@@ -1,7 +1,6 @@
 import 'driver_registration_controller.dart';
 import 'registration_flow_bindings.dart';
 
-/// Snapshot inmutable para persistir borrador tras `await` sin depender del widget.
 class RegistrationDraftPersistSnapshot {
   const RegistrationDraftPersistSnapshot({
     required this.flow,

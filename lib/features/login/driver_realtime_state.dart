@@ -1,91 +1,60 @@
 import 'driver_trip_offer.dart';
 import 'driver_vehicle_display.dart';
 
-/// Convención de errores (login/realtime):
-/// - Estado/controladores publican códigos (`errorCode`, `tripErrorCode`) en
-///   lugar de textos hardcodeados para UI.
-/// - La pantalla (`driver_home_screen`) traduce códigos con `l10n`.
-/// - Mensajes textuales solo se permiten como fallback de backend.
 class DriverRealtimeState {
   final bool online;
   final bool connecting;
 
-  /// Conductor quiere sesión de disponibilidad/ofertas (switch ON), aunque el socket falle temporalmente.
   final bool availabilityDesired;
 
-  /// Código de error simple para i18n (NO_INTERNET, NO_GPS, GPS_SERVICE_OFF,
-  /// NO_NOTIFICATIONS, NO_TOKEN, SOCKET, DRIVER_VEHICLE_REQUIRED, UNKNOWN).
   final String? errorCode;
 
-  /// Ofertas de viaje pendientes (trip:offer) que el conductor puede aceptar/rechazar.
   final List<DriverTripOffer> pendingOffers;
 
-  /// tripId de la oferta que se está procesando (aceptando o rechazando), o null.
   final String? processingOfferTripId;
 
-  /// true si la operación en curso es aceptar, false si es rechazar.
   final bool processingIsAccept;
 
-  /// Estado de error por oferta (`tripId`) para evitar contaminar otras tarjetas.
   final Map<String, String> offersErrorCodeByTripId;
   final Map<String, String> offersErrorMessageByTripId;
 
-  /// Viaje activo una vez aceptado (ir a recoger → llegó → en trayecto → completado/cancelado).
   final DriverActiveTrip? activeTrip;
 
-  /// Viaje guardado cuando llega a `completed` para mostrar la calificación
-  /// sin mantener el mapa visible.
   final DriverActiveTrip? tripPendingRating;
 
-  /// Para evitar que eventos tardíos del backend (por ejemplo `connection:ack`)
-  /// restauren un viaje ya finalizado y vuelva a aparecer el mapa después
-  /// de la calificación.
   final String? ignoreActiveTripRestoreTripId;
   final int? ignoreActiveTripRestoreUntilMs;
 
-  /// Último trip que el backend marcó (o el conductor marcó) como final.
   final String? lastCompletedTripId;
 
-  /// Acción de cambio de estado en curso: 'arrived' | 'started' | 'completed' para mostrar loading.
   final String? processingTripAction;
 
-  /// Mensaje de error en cambio de estado del viaje (trip:error).
   final String? tripErrorMessage;
 
-  /// Código de error en cambio de estado del viaje (trip:error).
   final String? tripErrorCode;
   final int? arrivalReminderCooldownUntilMs;
   final String? arrivalReminderErrorCode;
 
-  /// Posición actual del conductor (actualizada con location:update) para el mapa.
   final double? driverLat;
   final double? driverLng;
   final double? driverBearing;
 
-  /// Desde `connection:ack.profile` (nombre para mini perfil en home).
   final String? driverDisplayName;
 
-  /// Ej. "Toyota Corolla · ABC-123" desde `connection:ack.profile.vehicle`.
   final String? driverVehicleLabel;
 
-  /// Marca, modelo y placa por separado para el mini perfil del home.
   final DriverVehicleParts? driverVehicleParts;
 
-  /// Valoración media del conductor si el backend la envía en el perfil.
   final double? driverRating;
 
-  /// Foto de perfil del conductor (URL firmada o data URL) desde `connection:ack.profile`.
   final String? driverPictureProfile;
 
-  /// Expiración de la URL firmada para refresco condicional.
   final DateTime? driverPictureExpiresAt;
   final List<DriverTripChatMessage> chatMessages;
   final String? tripChatErrorCode;
 
-  /// Admin/política: no puede pasar a `available` desde la app para recibir ofertas.
   final bool goOnlineBlocked;
 
-  /// Motivo opcional (mensaje servidor / connection:ack).
   final String? goOnlineBlockReason;
   final bool accountBlocked;
   final String? accountBlockReason;
@@ -93,13 +62,10 @@ class DriverRealtimeState {
   final double minCreditsToGoOnline;
   final double driverCreditsBalance;
 
-  /// `null` hasta el primer `connection:ack` con perfil; `false` si el servidor indica sin vehículo.
   final bool? hasVehicleRegistered;
 
-  /// Política país: gate de saldo mínimo para online (solo aplica prealerta cuando es true).
   final bool creditsOnlineGateEnabled;
 
-  /// Valor interno para [copyWith] y poder asignar `null` en campos opcionales.
   static const Object copyWithUnset = Object();
 
   const DriverRealtimeState({
@@ -318,7 +284,6 @@ class DriverRealtimeState {
   );
 }
 
-/// Chat pasajero–conductor: solo en `accepted` / `arrived` (antes de iniciar el trayecto).
 bool driverTripChatPhaseActive(String? tripStatus) {
   return tripStatus == 'accepted' || tripStatus == 'arrived';
 }
@@ -343,10 +308,8 @@ class DriverTripChatMessage {
   });
 }
 
-/// Valor visual del switch "En línea": ON con socket, reconectando o con viaje /
-/// calificación pendiente aunque `online` sea false (caída de red durante carrera).
 extension DriverRealtimeStateAvailabilityUi on DriverRealtimeState {
-  /// Banda por encima del mínimo: avisar antes de que el saldo cruce el umbral y el servidor pase a offline.
+
   static const double creditsLowWarningRatio = 1.25;
 
   bool get showDriverCreditsBlockedNotice {
@@ -393,11 +356,9 @@ extension DriverRealtimeStateAvailabilityUi on DriverRealtimeState {
   }
 }
 
-/// Viaje activo del conductor (aceptado → llegó → en trayecto → completado/cancelado).
 class DriverActiveTrip {
   final String tripId;
 
-  /// accepted | arrived | started | completed | cancelled
   final String status;
   final double? estimatedPrice;
   final double? pickupLat;
@@ -412,33 +373,24 @@ class DriverActiveTrip {
   final double? tripDistanceKm;
   final double? etaToDestinationMinutes;
 
-  /// Polyline codificada (misma referencia que el mapa del pasajero: pickup → destino).
   final String? routeOverviewEncoded;
 
-  /// `cash` | `qr`. Ausente = efectivo.
   final String paymentMethod;
 
-  /// Códigos informativos. Ausente = ninguno.
   final List<String> tripExtras;
 
-  /// Requerimientos especiales. Ausente = ninguno.
   final List<String> tripSpecials;
 
-  /// Servidor: instante de `arrived`. Ausente = no hay reloj de recojo.
   final DateTime? arrivedAt;
   final int? waitSec;
   final int? waitGraceSec;
 
-  /// Último aviso "Ya salgo" del pasajero (WS). Solo se muestra en `arrived`.
   final DateTime? passengerEnRouteAt;
 
-  /// Aditivo: lo que el pasajero paga si hay beneficio TEXIAPP.
   final double? cashDuePassenger;
 
-  /// Aditivo: lo que TEXIAPP cubre al conductor.
   final double? companyGuaranteeToDriver;
 
-  /// Aditivo: `passenger_referral` cuando el abono es de la empresa.
   final String? supportSource;
 
   const DriverActiveTrip({

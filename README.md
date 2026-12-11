@@ -1,76 +1,54 @@
 # texi_driver_app
 
-App Flutter para conductores Texi.
+App Flutter del conductor Texi. Permite iniciar sesión, completar el registro, recibir viajes y gestionar perfil e ingresos.
 
-## Documentación
+## Requisitos
 
-| Tema | Ubicación |
-|------|-----------|
-| **Plan de limpieza / control (fases 0–6)** | [`.cursor/functional-modules/driver-operations/texi-driver-app-cleanup-tracker.md`](../.cursor/functional-modules/driver-operations/texi-driver-app-cleanup-tracker.md) |
-| Reglas de trabajo (i18n, errores, PR) | [`docs/TEAM-WORKING-RULES.md`](docs/TEAM-WORKING-RULES.md) |
-| Onboarding conductor | `.cursor/functional-modules/driver-onboarding/` |
-| Operaciones conductor | `.cursor/functional-modules/driver-operations/` |
-| Contratos API | `.cursor/contracts-matrix.md` |
+- Flutter con Dart `^3.10.1` (versión fijada en `pubspec.yaml`).
+- Clave de Google Maps de esta app. No se versiona.
 
-## Arranque local (pre-prod)
+## Configuración
 
-Desde `texi_driver_app/` — **usar el script** (resuelve Maps key, entorno y backend):
+Copia la plantilla del entorno y completa los valores:
+
+- Desarrollo: `env.local.example` → `.env.local`
+- Producción: `env.prod.example` → `.env.prod`
+
+La app lee estas variables en compilación con `--dart-define`. El script de arranque las toma del archivo de entorno.
+
+| Variable | Uso |
+|----------|-----|
+| `TEXI_APP_ENV` | `dev` o `prod`. Si se omite, debug usa dev y release usa prod. |
+| `TEXI_BACKEND_BASE_URL` | Base REST y Socket.IO. Dev: `https://api.dev.taxitexi.com`. En prod es obligatoria: `https://api-prodtx.taxitexi.com`. |
+| `GOOGLE_MAPS_API_KEY` | SDK de mapas de esta app. |
+
+La key de mapas es propia de esta app (`com.taxitexi.texi_driver_app`; en Android dev, `com.taxitexi.texi_driver_app.dev`). En iOS debe estar autorizada para el bundle de esta app.
+
+## Arranque
+
+Desde la raíz de este proyecto. Local usa `.env.local`:
 
 ```powershell
-# Requiere GOOGLE_MAPS_API_KEY en .env.local o variable de entorno
-.\scripts\run-with-maps-key.ps1 -Mode run
-
-# APK dev (default: TEXI_APP_ENV=dev + api.dev.taxitexi.com)
 .\scripts\run-with-maps-key.ps1 -Mode apk
-# Salida: build/app/outputs/flutter-apk/app-dev-release.apk
-# Package: com.taxitexi.texi_driver_app.dev · label «Texi Conductor DEV»
-
-# Build prod store (AAB Play Store)
-.\scripts\run-with-maps-key.ps1 -Mode appbundle -Environment prod -BackendBaseUrl "https://HOST_API_PROD"
-# Salida: build/app/outputs/bundle/prodRelease/app-prod-release.aab
-# Requiere android/key.properties con upload keystore (ver key.properties.example)
 ```
 
-Copiar `.env.local.example` → `.env.local`:
-
-```env
-GOOGLE_MAPS_API_KEY=TU_KEY
-TEXI_APP_ENV=dev
-TEXI_BACKEND_BASE_URL=https://api.dev.taxitexi.com
-```
-
-| Parámetro script | Default dev | Prod (store) |
-|------------------|-------------|--------------|
-| `-Environment` | `dev` | `prod` |
-| `-BackendBaseUrl` | `https://api.dev.taxitexi.com` | **obligatorio** |
-| `-MapsApiKey` | `.env.local` / env | idem |
-| `-Flavor` | auto (`dev`/`prod` según `-Environment`) | `prod` |
-
-Build prod (cuando exista host API prod):
+Producción usa `.env.prod`:
 
 ```powershell
-.\scripts\run-with-maps-key.ps1 -Mode apk -Environment prod -BackendBaseUrl "https://HOST_API_PROD"
+.\scripts\build-channel.ps1 -Channel prod -Mode apk
 ```
 
-## Estructura (`lib/`)
+`-Mode run` abre la app en un dispositivo conectado. `-Mode appbundle` genera el paquete de tienda. En iOS, el mismo entorno se pasa con `--dart-define` al ejecutar `flutter run`.
 
-| Área | Ruta | Rol |
-|------|------|-----|
-| Router | `core/router/app_router.dart` | GoRouter + guards de sesión |
-| Config | `core/config/` | Backend URL, Maps, Socket, locale |
-| Login / home / viajes | `features/login/` | Realtime, mapa activo, historial |
-| Registro | `features/registration/` | KYC + vehículo |
-| Perfil / ingresos | `features/profile/`, `features/earnings/` | |
-| Providers | Riverpod en controllers + `driver_operational_profile.dart` | |
+## Estructura
 
-## Rutas
-
-| Path | Requiere token |
-|------|----------------|
-| `/login` | No |
-| `/register` | Opcional (reanudar) |
-| `/home`, `/profile`, `/my-vehicles`, `/settings`, `/earnings-credits`, `/trip-history` | Sí |
-| `/registered-images` | Sí + teléfono QA (`10011`) |
+| Ruta | Contenido |
+|------|-----------|
+| `lib/core/` | Configuración, sesión, red, router y tema. |
+| `lib/features/` | Login, registro, inicio, viajes, perfil e ingresos. |
+| `lib/l10n/` | Textos de la interfaz. |
+| `assets/` | Iconos e imágenes. |
+| `scripts/` | Arranque y builds de Android. |
 
 ## Calidad
 
@@ -78,8 +56,5 @@ Build prod (cuando exista host API prod):
 flutter analyze
 dart run tool/verify_l10n.dart
 dart run tool/find_unused_l10n_keys.dart
+flutter test
 ```
-
-## Getting Started (Flutter)
-
-Ver [documentación Flutter](https://docs.flutter.dev/).

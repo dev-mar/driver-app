@@ -1,6 +1,5 @@
 import 'package:flutter/foundation.dart';
 
-/// Indica si el sheet de chat del viaje está abierto (para omitir alertas duplicadas).
 class DriverTripChatVisibility {
   DriverTripChatVisibility._();
 

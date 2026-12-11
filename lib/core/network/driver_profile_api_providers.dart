@@ -18,7 +18,6 @@ final _appCreditsCache = RequestPolicyCache<Map<String, dynamic>>(
   defaultTtl: const Duration(seconds: 15),
 );
 
-/// Perfil plano `GET /api/v2/driver/me-profile` → `data` (cache 15 s).
 class DriverMeProfileService {
   DriverMeProfileService(this._client);
 
@@ -40,7 +39,6 @@ class DriverMeProfileService {
   }
 }
 
-/// Saldo y política `GET /api/v2/driver/app-credits` → `data` (cache 15 s).
 class DriverAppCreditsService {
   DriverAppCreditsService(this._client);
 

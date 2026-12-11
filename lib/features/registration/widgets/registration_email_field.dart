@@ -7,7 +7,6 @@ import '../../../gen_l10n/app_localizations.dart';
 import '../registration_device_email.dart';
 import '../registration_flow_helpers.dart';
 
-/// Correo obligatorio: Autofill del dispositivo + escritura manual.
 class RegistrationEmailField extends StatefulWidget {
   const RegistrationEmailField({
     super.key,

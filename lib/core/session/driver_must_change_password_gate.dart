@@ -1,11 +1,5 @@
 import '../storage/driver_secure_storage.dart';
 
-/// Tras un reset de **soporte**, el conductor debe crear su propia contraseña
-/// antes de home / registro.
-///
-/// Solo lee storage local. No llama red ni `me-profile`: el login ya persiste
-/// el flag del payload. Si no hay clave local (sesión previa a este feature),
-/// se asume que no hay que forzar — no se toca online/offline ni el home.
 class DriverMustChangePasswordGate {
   DriverMustChangePasswordGate._();
 
@@ -35,8 +29,6 @@ class DriverMustChangePasswordGate {
 
   static Future<void> clear() => setRequired(false);
 
-  /// `true` solo si el último login (o reset de staff) dejó el flag local.
-  /// Sin clave o con `0` → no bloquea. Nunca espera red.
   static Future<bool> needsChange() async {
     return await readLocal() == true;
   }

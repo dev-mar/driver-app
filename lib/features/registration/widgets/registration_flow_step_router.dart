@@ -10,7 +10,6 @@ import 'steps/registration_step_personal.dart';
 import 'steps/registration_step_vehicle.dart';
 import 'steps/registration_step_vehicle_photos.dart';
 
-/// Enruta el paso activo del flujo de registro al widget correspondiente.
 class RegistrationFlowStepRouter extends ConsumerWidget {
   const RegistrationFlowStepRouter({
     super.key,
@@ -86,6 +85,7 @@ class RegistrationFlowStepRouter extends ConsumerWidget {
                 showValidationErrors: showValidationErrors,
                 photosLocked: photosLocked,
                 showIntro: false,
+                motorcycle: flow.catalogTransportMode == 'motorcycle',
               ),
             ],
           ],
@@ -96,6 +96,7 @@ class RegistrationFlowStepRouter extends ConsumerWidget {
           actions: actions,
           showValidationErrors: showValidationErrors,
           photosLocked: photosLocked,
+          motorcycle: flow.catalogTransportMode == 'motorcycle',
         );
       default:
         return const SizedBox.shrink();

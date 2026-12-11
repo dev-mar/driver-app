@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Paleta exclusiva del hub Club (no sustituye [AppColors] del resto de la app).
 abstract final class ClubColors {
   ClubColors._();
 

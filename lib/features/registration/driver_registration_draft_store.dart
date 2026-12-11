@@ -41,7 +41,7 @@ class DriverRegistrationDraft {
     this.carBackPath,
     this.carLeftPath,
     this.carRightPath,
-    // Compat legado: drafts anteriores guardaban base64 directo.
+
     this.idFrontB64,
     this.idBackB64,
     this.faceB64,
@@ -96,7 +96,6 @@ class DriverRegistrationDraft {
   final String? carLeftPath;
   final String? carRightPath;
 
-  // Compat drafts viejos.
   final String? idFrontB64;
   final String? idBackB64;
   final String? faceB64;

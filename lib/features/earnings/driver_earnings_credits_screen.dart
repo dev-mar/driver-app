@@ -11,7 +11,6 @@ import '../login/driver_trip_history_screen.dart'
     show DriverTripHistoryItem, DriverTripHistoryResponse;
 import 'widgets/driver_credits_topup_section.dart';
 
-/// Ingresos por viajes completados, saldo de créditos y movimientos — con filtros por fecha.
 class DriverEarningsCreditsScreen extends StatefulWidget {
   const DriverEarningsCreditsScreen({super.key});
 

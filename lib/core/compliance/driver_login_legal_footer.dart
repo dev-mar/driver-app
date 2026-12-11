@@ -7,13 +7,12 @@ import '../theme/app_colors.dart';
 import '../theme/app_foundation.dart';
 import 'driver_legal_links.dart';
 
-/// Aviso legal sutil en login / activación de registro.
 enum DriverLegalNoticeTone {
-  /// Login: una línea con enlaces inline.
+
   compact,
-  /// Pantalla de envío a revisión: microcopy aún más corto.
+
   activate,
-  /// Compat: se renderiza como [activate].
+
   emphasized,
 }
 

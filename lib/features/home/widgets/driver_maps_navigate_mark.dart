@@ -2,10 +2,6 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-/// Pin de navegación externa, dibujado en canvas.
-///
-/// Geometría propia (no es un asset de terceros): escala nítida en cualquier
-/// densidad y no depende de un PNG.
 class DriverMapsNavigateMark extends StatelessWidget {
   const DriverMapsNavigateMark({super.key, this.size = 40});
 
@@ -86,7 +82,6 @@ class _MapsNavigateMarkPainter extends CustomPainter {
 
   double _rad(double degrees) => degrees * math.pi / 180;
 
-  /// Cabeza circular y punta tangente. El arco largo va por arriba.
   Path _pinPath(Offset center, double radius, Offset tip) {
     final dx = tip.dx - center.dx;
     final dy = tip.dy - center.dy;
@@ -113,8 +108,6 @@ class _MapsNavigateMarkPainter extends CustomPainter {
   }
 }
 
-/// Flecha de navegación asistida. Mismos cuatro colores que el pin de la
-/// tarjeta, con la forma que el conductor ya asocia a “iniciar ruta”.
 class DriverMapsNavigateArrow extends StatelessWidget {
   const DriverMapsNavigateArrow({super.key, this.size = 28});
 
@@ -188,7 +181,6 @@ class _MapsNavigateArrowPainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 
-  /// Punta arriba y muesca en la cola: la silueta de “ir”.
   Path _arrowPath() {
     return Path()
       ..moveTo(32, 6)

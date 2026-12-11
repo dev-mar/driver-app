@@ -286,7 +286,6 @@ $flutterArgs += @("--dart-define", "TEXI_APP_ENV=$resolvedEnvironment")
 $flutterArgs += @("--dart-define", "TEXI_BACKEND_BASE_URL=$resolvedBackend")
 $flutterArgs += @("--dart-define", "GOOGLE_MAPS_API_KEY=$resolvedKey")
 $flutterArgs += @("--dart-define", "DRIVER_SELFIE_CROP_ENABLED=$($DriverSelfieCropEnabled.ToString().ToLower())")
-# Compat temporal con builds viejos.
 $flutterArgs += @("--dart-define", "SELFIE_CROP_ENABLED=$($DriverSelfieCropEnabled.ToString().ToLower())")
 $flutterArgs += @("--dart-define", "DRIVER_DOCUMENT_CROP_ENABLED=$($DriverDocumentCropEnabled.ToString().ToLower())")
 

@@ -1,4 +1,3 @@
-// GENERATED — editar con cuidado; regenerar: node tool/extract_registration_steps.mjs
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -48,9 +47,11 @@ class RegistrationStepIdentity extends ConsumerWidget {
         documentTypeId: flow.registeredLicenseDocumentTypeId,
       );
     }
-    final rawLicenseItems = flow.licenseCategories.isEmpty
-        ? DriverLicenseCategory.legacyBoliviaFallback
-        : flow.licenseCategories;
+    final rawLicenseItems = flow.licenseCategories.isNotEmpty
+        ? flow.licenseCategories
+        : (flow.isBoliviaSelected
+            ? DriverLicenseCategory.legacyBoliviaFallback
+            : const <DriverLicenseCategory>[]);
     final licenseItems = () {
       final selected = bindings.licenseCategory;
       if (selected == null) return rawLicenseItems;

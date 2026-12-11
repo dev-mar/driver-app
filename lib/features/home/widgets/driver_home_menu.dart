@@ -23,7 +23,6 @@ import 'driver_home_mini_profile_avatar.dart';
 import 'driver_home_overflow_sheet.dart';
 import 'driver_home_tier_badge.dart';
 
-/// Errores de permisos/GPS al activar online: hint contextual en home.
 const kDriverOnlinePermissionHintCodes = <String>{
   'NO_GPS',
   'GPS_SERVICE_OFF',
@@ -42,7 +41,6 @@ bool driverIsProminentOnlineGateError(String? code) {
       code == 'DRIVER_ACCOUNT_NOT_ACTIVE';
 }
 
-/// Acceso al menú del AppBar (perfil, historial, créditos, logout).
 class DriverHomeAppBarMenu extends ConsumerWidget {
   const DriverHomeAppBarMenu({super.key, required this.onLogout});
 
@@ -166,7 +164,6 @@ Future<void> showDriverCreditsRequiredForOnlineDialog(
   );
 }
 
-/// Puertas UX antes de pasar a online (vehículo + créditos vigentes).
 Future<bool> driverPreOnlineGatesAllowOnline({
   required BuildContext context,
   required WidgetRef ref,
@@ -206,7 +203,6 @@ Future<bool> driverPreOnlineGatesAllowOnline({
   }
 }
 
-/// Biometría o credencial del dispositivo antes de activar disponibilidad.
 Future<bool> driverAuthenticateBeforeGoingOnline({
   required BuildContext context,
   required AppLocalizations l10n,
@@ -274,8 +270,6 @@ Future<bool> driverAuthenticateBeforeGoingOnline({
   }
 }
 
-/// Banner si `needs_vehicle_registration` (mismo criterio que el auto-open del formulario).
-/// Tras cancelar el alta en esta sesión el formulario no se reabre; el banner sí.
 class DriverHomeVehicleRegistrationBanner extends ConsumerWidget {
   const DriverHomeVehicleRegistrationBanner({super.key});
 
@@ -337,7 +331,6 @@ class DriverHomeVehicleRegistrationBanner extends ConsumerWidget {
   }
 }
 
-/// Tarjeta mini-perfil + switch de disponibilidad online.
 class DriverHomeOnlineAvailabilityPanel extends ConsumerWidget {
   const DriverHomeOnlineAvailabilityPanel({
     super.key,
@@ -695,10 +688,6 @@ class _ExpandedAvailabilityDetails extends StatelessWidget {
   }
 }
 
-/// Alertas de permisos/GPS bajo el panel de disponibilidad.
-///
-/// [animated] — cuando es `true` usa [DriverAnimatedGateNotice] con fade+slide
-/// y tono adaptativo. Valor por defecto `false` para no romper usos existentes.
 class DriverHomeOnlinePermissionErrorSection extends StatelessWidget {
   const DriverHomeOnlinePermissionErrorSection({
     super.key,

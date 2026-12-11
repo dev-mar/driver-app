@@ -5,7 +5,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../gen_l10n/app_localizations.dart';
 import '../../login/driver_realtime_controller.dart';
 
-/// Abre el sheet modal de chat contextual del viaje activo.
 Future<void> showDriverTripChatSheet({
   required BuildContext context,
   required WidgetRef ref,
@@ -72,7 +71,6 @@ Future<void> showDriverTripChatSheet({
   }
 }
 
-/// Contenido del panel de chat (mensajes, plantillas rápidas, composer).
 class DriverTripChatPanel extends ConsumerWidget {
   const DriverTripChatPanel({
     super.key,

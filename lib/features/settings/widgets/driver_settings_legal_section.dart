@@ -137,7 +137,6 @@ Future<void> _runDriverAccountDeletionCancel(
   }
 }
 
-/// Sección legal requerida por Google Play (privacidad, términos, eliminación).
 class DriverSettingsLegalSection extends ConsumerWidget {
   const DriverSettingsLegalSection({super.key});
 

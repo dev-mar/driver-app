@@ -3,8 +3,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-/// Elimina de app_en.arb y app_es.arb las claves que no aparecen en lib/ (excepto gen_l10n).
-/// Uso: dart run tool/prune_unused_l10n_keys.dart
 void main() {
   const enPath = 'lib/l10n/app_en.arb';
   const esPath = 'lib/l10n/app_es.arb';

@@ -1,10 +1,3 @@
-# Build/release por canal: pre-prod (dev) o produccion (prod).
-# Delega en run-with-maps-key.ps1 (Maps key + dart-defines desde .env.local / .env.prod).
-#
-# Ejemplos:
-#   .\scripts\build-channel.ps1 -Channel preprod -Mode apk
-#   .\scripts\build-channel.ps1 -Channel prod -Mode appbundle
-
 param(
   [ValidateSet("preprod", "prod")]
   [string]$Channel = "preprod",

@@ -20,7 +20,6 @@ class DriverRegistrationException implements Exception {
   String toString() => details != null ? '$message ($details)' : message;
 }
 
-/// Acceso HTTP a geo + registro de conductor + vehículo (con token tras login).
 class DriverRegistrationRepository {
   DriverRegistrationRepository({
     Dio? geoDio,
@@ -66,7 +65,6 @@ class DriverRegistrationRepository {
     return out;
   }
 
-  /// Categorías de licencia por país (`countryId` alineado al catálogo geo / `reference.countries` en backend).
   Future<List<DriverLicenseCategory>> fetchLicenseCategories({required int countryId}) async {
     final response = await _geoDio.get<Map<String, dynamic>>(
       '/api/v2/geo/license-categories',
@@ -95,7 +93,6 @@ class DriverRegistrationRepository {
     return out;
   }
 
-  /// [countryName] debe coincidir con el `name` del país (ej. "Bolivia").
   Future<List<GeoDepartment>> fetchDepartmentsForCountry(String countryName) async {
     final path = Uri.encodeComponent(countryName);
     final response = await _geoDio.get<Map<String, dynamic>>(
@@ -162,7 +159,6 @@ class DriverRegistrationRepository {
     return _persistAuthTokensFromMap(data);
   }
 
-  /// Renueva access token durante registro largo (misma ruta que login operativo).
   Future<bool> _refreshAccessToken() async {
     final refresh = await DriverSecureStorage.read(_refreshTokenKey);
     if (refresh == null || refresh.isEmpty) return false;
@@ -173,7 +169,7 @@ class DriverRegistrationRepository {
       );
       final data = response.data;
       if (data == null) return false;
-      // Respuesta plana Flutter: { token, refresh_token, expires_in }
+
       final token = data['token']?.toString();
       if (token != null && token.isNotEmpty) {
         return _persistAuthTokensFromMap(data);
@@ -199,7 +195,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Si ya hay token (p. ej. guardado por personal-info o login).
   Future<bool> hasDriverToken() async {
     final t = await DriverSecureStorage.read(_tokenKey);
     return t != null && t.isNotEmpty;
@@ -215,7 +210,6 @@ class DriverRegistrationRepository {
     return token;
   }
 
-  /// Respuestas HTML típicas de nginx/Cloudflare u otros proxies (no JSON de nuestro API).
   static bool _looksLikeProxyHtmlError(String s) {
     final l = s.toLowerCase();
     return l.contains('<html') ||
@@ -225,8 +219,6 @@ class DriverRegistrationRepository {
         (l.contains('<title>') && l.contains('internal server error'));
   }
 
-  /// Texto único para UI cuando hay HTML de infraestructura (no envelope JSON del API).
-  /// Detalle técnico (nginx, límites Express, etc.) solo en logs de depuración.
   static const String _kUserMsgNonJsonInfrastructure =
       'No pudimos guardar los datos en este momento. Suele solucionarse intentando de nuevo '
       'más tarde, con buena señal Wi‑Fi o datos. Si te ocurre varias veces seguidas, '
@@ -287,7 +279,6 @@ class DriverRegistrationRepository {
     return null;
   }
 
-  /// Mensaje útil cuando el cuerpo no es JSON o viene vacío (p. ej. 500 HTML).
   String _messageFromDioException(DioException e) {
     final code = e.response?.statusCode;
     final body = e.response?.data;
@@ -344,7 +335,6 @@ class DriverRegistrationRepository {
     return buf.toString();
   }
 
-  /// Causa subyacente (SocketException, TLS, JSON…) sin volcar stack completo.
   static String _shortUnderlyingError(DioException e) {
     final o = e.error;
     if (o == null) return '';
@@ -386,7 +376,6 @@ class DriverRegistrationRepository {
     debugPrint('[DriverRegistration] response data: $data');
   }
 
-  /// Solo depuración: suma longitudes de valores `String` en el mapa (sin serializar JSON completo).
   static int _debugApproxMapStringChars(Map<String, dynamic> map) {
     var n = 0;
     for (final Object? v in map.values) {
@@ -503,7 +492,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Polling público del inbound WhatsApp (mismo contrato que login pasajero).
   Future<String?> getPassengerUpgradeChallengeStatus({
     required String phoneE164,
     required String challengeId,
@@ -528,7 +516,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Devuelve si en la respuesta vino un token guardado (sesión para vehículo).
   Future<bool> submitDocumentInfo(Map<String, dynamic> body) async {
     try {
       return await _withBearerRetry((bearer) async {
@@ -580,8 +567,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Activa / actualiza estado del usuario para permitir login tras documentación (licencia).
-  /// Debe llamarse **antes** de `POST /api/v2/auth/login` en el flujo de registro.
   Future<void> driverUpdateUserStatus({required String uuid}) async {
     try {
       final bearer = await _requireBearerToken();
@@ -608,7 +593,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Estado para reanudar registro (misma fuente que la app usa al cerrarse a mitad de flujo).
   Future<DriverRegistrationStatusDto> fetchRegistrationStatus({String? uuid}) async {
     final token = await DriverSecureStorage.read(_tokenKey);
     if (token == null || token.isEmpty) {
@@ -638,8 +622,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Vehículos del conductor en flota (solo texto / etiquetas; sin galería).
-  /// Origen: `GET /api/v2/vehicles`.
   Future<List<DriverVehicleSummary>> fetchMyVehicleSummaries() async {
     final token = await DriverSecureStorage.read(_tokenKey);
     if (token == null || token.isEmpty) {
@@ -714,9 +696,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Catálogo canónico (`vehicle_type` / `category` / servicios / marca-modelo). Requiere Bearer.
-  /// Origen: `GET /api/v2/vehicles/catalog` en dos partes (`scope=registration` + `scope=extensions`)
-  /// para evitar un JSON único demasiado grande (proxies que cortan el cuerpo).
   Future<VehicleCatalog> fetchVehicleCatalog() async {
     final token = await DriverSecureStorage.read(_tokenKey);
     if (token == null || token.isEmpty) {
@@ -727,7 +706,7 @@ class DriverRegistrationRepository {
         token: token,
         scope: 'registration',
       );
-      // Servidor legacy sin `scope`: suele ignorar el query y devolver el catálogo completo.
+
       if (core.vehicleTypes.isNotEmpty &&
           core.manufacturers.isNotEmpty &&
           core.vehicleModels.isNotEmpty) {
@@ -781,8 +760,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Registro de vehículo canónico. Origen: `POST /api/v2/vehicles`.
-  /// Devuelve el UUID del activo (mismo valor en `public.vehicles.uuid` para fotos).
   Future<String> submitVehicle(Map<String, dynamic> body) async {
     final token = await DriverSecureStorage.read(_tokenKey);
     if (token == null || token.isEmpty) {
@@ -818,7 +795,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Fotos del vehículo: `POST /api/v2/vehicles/images` (cada ítem: `image_storage_key` o `image`).
   Future<void> submitVehicleImages(Map<String, dynamic> body) async {
     final token = await DriverSecureStorage.read(_tokenKey);
     if (token == null || token.isEmpty) {
@@ -845,7 +821,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Cancela registro incompleto (`DELETE /api/v2/driver/registration/session`).
   Future<void> abortRegistrationSession() async {
     final token = await DriverSecureStorage.read(_tokenKey);
     if (token == null || token.isEmpty) {
@@ -870,7 +845,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Soft-archive del vehículo en curso (`POST /api/v2/vehicles/:id/archive`).
   Future<void> archiveVehicleInProgress(String vehicleAssetId) async {
     final token = await DriverSecureStorage.read(_tokenKey);
     if (token == null || token.isEmpty) {
@@ -902,7 +876,6 @@ class DriverRegistrationRepository {
     }
   }
 
-  /// Visor de evidencias: `GET /api/v2/driver/registered-images`.
   Future<Map<String, dynamic>> fetchRegisteredImages() async {
     final token = await DriverSecureStorage.read(_tokenKey);
     if (token == null || token.isEmpty) {

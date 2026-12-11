@@ -1,4 +1,3 @@
-// GENERATED — editar con cuidado; regenerar: node tool/extract_registration_steps.mjs
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,6 +16,7 @@ class RegistrationStepVehiclePhotos extends ConsumerWidget {
     required this.showValidationErrors,
     this.photosLocked = false,
     this.showIntro = true,
+    this.motorcycle = false,
   });
 
   final RegistrationFlowBindings bindings;
@@ -24,6 +24,7 @@ class RegistrationStepVehiclePhotos extends ConsumerWidget {
   final bool showValidationErrors;
   final bool photosLocked;
   final bool showIntro;
+  final bool motorcycle;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -33,11 +34,17 @@ class RegistrationStepVehiclePhotos extends ConsumerWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (showIntro) ...[
-              RegistrationStepIntroBanner(message: l10n.driverRegIntroVehiclePhotos),
+              RegistrationStepIntroBanner(
+                message: motorcycle
+                    ? l10n.driverRegIntroVehiclePhotosMoto
+                    : l10n.driverRegIntroVehiclePhotos,
+              ),
               const SizedBox(height: 14),
             ],
             RegistrationSectionCard(
-              title: l10n.driverRegSectionVehicleViews,
+              title: motorcycle
+                  ? l10n.driverRegSectionVehicleViewsMoto
+                  : l10n.driverRegSectionVehicleViews,
               icon: Icons.grid_view_rounded,
               subtitle: l10n.driverRegSubtitleVehicleViews,
               children: [
@@ -56,7 +63,7 @@ class RegistrationStepVehiclePhotos extends ConsumerWidget {
                         RegistrationCarAngleCard(
                           title: l10n.driverRegPhotoFrontTitle,
                           hint: l10n.driverRegPhotoFrontHint,
-                          icon: Icons.directions_car_filled_rounded,
+                          icon: motorcycle ? Icons.two_wheeler : Icons.directions_car_filled_rounded,
                           isDone: bindings.carFrontB64 != null ||
                               (bindings.carFrontPreviewUrl != null &&
                                   bindings.carFrontPreviewUrl!.isNotEmpty),
@@ -76,7 +83,7 @@ class RegistrationStepVehiclePhotos extends ConsumerWidget {
                         RegistrationCarAngleCard(
                           title: l10n.driverRegPhotoRearTitle,
                           hint: l10n.driverRegPhotoRearHint,
-                          icon: Icons.directions_car_rounded,
+                          icon: motorcycle ? Icons.two_wheeler_outlined : Icons.directions_car_rounded,
                           isDone: bindings.carBackB64 != null ||
                               (bindings.carBackPreviewUrl != null &&
                                   bindings.carBackPreviewUrl!.isNotEmpty),

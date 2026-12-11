@@ -7,7 +7,6 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_foundation.dart';
 import '../../../gen_l10n/app_localizations.dart';
 
-/// Atajo desde Ingresos y créditos hacia la pantalla de recargas.
 class DriverCreditsTopupEntryCard extends StatelessWidget {
   const DriverCreditsTopupEntryCard({super.key});
 

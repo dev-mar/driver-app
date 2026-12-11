@@ -2,11 +2,8 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 
-/// Tono visual de la tarjeta. [accent] distingue un bloque sin romper el resto del flujo.
 enum RegistrationSectionTone { standard, accent }
 
-/// Tarjeta de sección del flujo de registro (icono, título, subtítulo opcional, cuerpo).
-/// Reutilizable en cualquier paso que siga el mismo patrón visual.
 class RegistrationSectionCard extends StatelessWidget {
   const RegistrationSectionCard({
     super.key,

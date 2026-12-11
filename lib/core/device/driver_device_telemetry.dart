@@ -17,7 +17,7 @@ class DriverDeviceTelemetry {
       final networkType = await _readNetworkType();
       try {
         payload['device_id'] = await DriverDeviceIdentity.stableDeviceId();
-      } catch (_) {}
+      } catch (_) {} // ignore: empty_catches
       if (info['app_instance_id'] != null) {
         payload['app_instance_id'] = info['app_instance_id'];
       }
@@ -27,7 +27,7 @@ class DriverDeviceTelemetry {
       if (info['brand'] != null) payload['brand'] = info['brand'];
       if (info['model'] != null) payload['model'] = info['model'];
       if (networkType != null) payload['network_type'] = networkType;
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
 
     return payload;
   }
@@ -55,7 +55,7 @@ class DriverDeviceTelemetry {
           'model': d.utsname.machine,
         };
       }
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
 
     return {
       'app_instance_id': null,

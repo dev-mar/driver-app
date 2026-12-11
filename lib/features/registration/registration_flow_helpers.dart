@@ -6,10 +6,8 @@ import '../../gen_l10n/app_localizations.dart';
 import 'driver_registration_controller.dart';
 import 'registration_flow_bindings.dart';
 
-/// Código de discado de Bolivia (sin `+`).
 const String kBoliviaDialDigits = '591';
 
-/// Largo del número local boliviano (sin código de país).
 const int kBoliviaLocalPhoneLength = 8;
 
 final _nonDigits = RegExp(r'\D');
@@ -19,7 +17,6 @@ bool registrationIsBoliviaDialCode(String? phoneCode) {
   return (phoneCode ?? '').replaceAll(_nonDigits, '') == kBoliviaDialDigits;
 }
 
-/// `true` si el país de registro es Bolivia (código 591 o nombre).
 bool registrationPhoneCountryIsBolivia({
   String? phoneCode,
   String? countryName,
@@ -28,7 +25,6 @@ bool registrationPhoneCountryIsBolivia({
   return countryName?.toLowerCase().trim() == 'bolivia';
 }
 
-/// Número local BO: exactamente 8 dígitos e inicia en 5, 6 o 7 (ej. `7#######`).
 bool isValidBoliviaLocalMobile(String raw) {
   final d = raw.replaceAll(_nonDigits, '');
   return _boliviaLocalMobile.hasMatch(d);
@@ -36,10 +32,8 @@ bool isValidBoliviaLocalMobile(String raw) {
 
 final _registrationEmail = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]{2,}$');
 
-/// Máximo RFC 5321 para una dirección de correo.
 const int kDriverEmailMaxLength = 254;
 
-/// Nombre o apellido en campos separados del registro.
 const int kDriverGivenNameMaxLength = 50;
 
 String clampDriverText(String value, int maxLength) {
@@ -63,11 +57,31 @@ const int kDriverVehicleBrandMaxLength = 60;
 const int kDriverVehicleModelMaxLength = 60;
 const int kDriverVehicleColorMaxLength = 30;
 const int kDriverPlateMaxLength = 12;
+
+final RegExp _colombiaMotorcyclePlate = RegExp(r'^[A-Z]{3}[0-9]{2}$');
+final RegExp _colombiaCarPlate = RegExp(r'^[A-Z]{3}[0-9]{3}$');
+
+String? validateDriverPlateForRegistration({
+  required String? value,
+  required bool motorcycle,
+  required String? countryIso,
+  required AppLocalizations l10n,
+}) {
+  final plate = (value ?? '').trim().toUpperCase();
+  if (plate.isEmpty) return l10n.driverRegValidationRequired;
+  if ((countryIso ?? '').trim().toUpperCase() != 'CO') return null;
+  final matches = motorcycle
+      ? _colombiaMotorcyclePlate.hasMatch(plate)
+      : _colombiaCarPlate.hasMatch(plate);
+  if (matches) return null;
+  return motorcycle
+      ? l10n.driverRegValidationPlateMotoCo
+      : l10n.driverRegValidationPlateCarCo;
+}
 const int kDriverVinMaxLength = 17;
 const int kDriverDocumentNumberMaxLength = 15;
 const int kDriverIntlPhoneMaxLength = 15;
 
-/// Switch de 6 asientos: oculto en esta etapa. Estado y envío a API no se retiran.
 const bool kDriverRegShowSixSeatsToggle = false;
 
 List<TextInputFormatter> driverAddressInputFormatters() => [
@@ -115,14 +129,12 @@ List<TextInputFormatter> driverIntlPhoneInputFormatters() => [
       LengthLimitingTextInputFormatter(kDriverIntlPhoneMaxLength),
     ];
 
-/// Validación visual de correo (el API sigue aceptando vacío).
 bool isValidRegistrationEmail(String raw) {
   final v = raw.trim();
   if (v.isEmpty || v.length > kDriverEmailMaxLength) return false;
   return _registrationEmail.hasMatch(v);
 }
 
-/// Solo dígitos, máximo 8; si pegan `591` + local, deja el local.
 class BoliviaLocalPhoneInputFormatter extends TextInputFormatter {
   const BoliviaLocalPhoneInputFormatter();
 
@@ -148,7 +160,6 @@ class BoliviaLocalPhoneInputFormatter extends TextInputFormatter {
   }
 }
 
-/// Fuerza MAYÚSCULAS en el campo de placa.
 class RegistrationUpperCasePlateFormatter extends TextInputFormatter {
   const RegistrationUpperCasePlateFormatter();
 
@@ -166,12 +177,10 @@ class RegistrationUpperCasePlateFormatter extends TextInputFormatter {
 
 final _vehicleModelYearDigits = RegExp(r'^\d{4}$');
 
-/// Año del vehículo: exactamente 4 dígitos (sin rango de catálogo).
 bool isValidVehicleModelYearText(String? raw) {
   return _vehicleModelYearDigits.hasMatch((raw ?? '').trim());
 }
 
-/// Validación de campo año: requerido + 4 dígitos.
 String? validateVehicleModelYear(String? v, AppLocalizations l10n) {
   if (v == null || v.trim().isEmpty) return l10n.driverRegValidationRequired;
   if (!isValidVehicleModelYearText(v)) {
@@ -209,10 +218,8 @@ List<MapEntry<String, String>> registrationGenderChoices(AppLocalizations l10n) 
       MapEntry('Other', l10n.driverRegGenderOther),
     ];
 
-/// Edad mínima para operar como conductor (alineada a política / Play 18+).
 const int kDriverRegistrationMinAgeYears = 18;
 
-/// `true` si [isoDate] es parseable y la persona tiene menos de [minAge] años.
 bool registrationBirthDateIsUnderMinAge(
   String? isoDate, {
   int minAge = kDriverRegistrationMinAgeYears,

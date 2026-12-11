@@ -7,11 +7,10 @@ import '../login/driver_login_controller.dart';
 import '../session/driver_operational_profile.dart';
 import 'driver_registration_models.dart';
 import 'driver_registration_repository.dart';
+import 'operating_country.dart';
 import 'registration_flow_bindings.dart';
 import 'registration_flow_server_rehydration.dart';
 
-/// Placeholder de póliza y título cuando la app no los pide (web/portal sí).
-/// Alineado al default del backend para `tittle_deed`.
 const String kDriverVehicleInsuranceOwnershipPlaceholder = '—';
 const String kDriverVehicleVinAppPlaceholder = '—';
 
@@ -59,7 +58,6 @@ class DriverRegistrationFlowState {
     this.passengerUpgradeOtpRequired = false,
   });
 
-  /// 0 personal+geo, 1 documento identidad, 2 licencia, 3 login bridge, 4 vehículo, 5 fotos
   final int step;
   final bool loading;
   final String? globalError;
@@ -68,7 +66,6 @@ class DriverRegistrationFlowState {
 
   final String? selectedCountryName;
 
-  /// Código telefónico del país seleccionado (sin +), desde API geo.
   final String? selectedCountryPhoneCode;
   final String? selectedDepartmentName;
   final int? selectedLocalityId;
@@ -77,28 +74,20 @@ class DriverRegistrationFlowState {
   final String? userUuid;
   final String? carUuid;
 
-  /// Foto de perfil / `face_image` solo para documento de identidad (`document_type` 1). No se envía en licencia.
   final String? identityFaceImageB64;
 
-  /// Si el país no es Bolivia, mensaje informativo (cobertura geo).
   final String? boliviaOnlyMessage;
 
-  /// True si algún `POST` de registro guardó `driver_token` (sesión antes del vehículo).
   final bool registrationTokenSaved;
 
-  /// `personal-info` puede devolver `presign_upload_available`; si es true, subimos fotos a S3 y mandamos `*_storage_key`.
   final bool presignUploadAvailable;
 
-  /// `public.countries.id` del país seleccionado (geo).
   final int? selectedCountryId;
 
-  /// Categorías de licencia desde `GET .../license-categories` (vacío si aún no aplica).
   final List<DriverLicenseCategory> licenseCategories;
 
-  /// `document_type` de la licencia ya registrada (`me-profile.license_document_type_id`).
   final int? registeredLicenseDocumentTypeId;
 
-  /// Tras login; guía tipo/categoría/servicios (`GET /api/v2/vehicles/catalog`).
   final VehicleCatalog? vehicleCatalog;
   final bool vehicleCatalogLoading;
   final String? vehicleCatalogError;
@@ -106,24 +95,19 @@ class DriverRegistrationFlowState {
   final int? selectedVehicleCategoryId;
   final List<int> selectedEnabledServiceTypeIds;
 
-  /// En `compatibility_mode`: un solo `service_type_id` del listado `service_types`.
   final int? compatSelectedServiceTypeId;
 
-  /// `road_vehicle` | `motorcycle` — filtra marca/modelo del catálogo extendido.
   final String? catalogTransportMode;
   final int? catalogManufacturerId;
   final int? catalogVehicleModelId;
   final VehicleCatalogCustomProposal? catalogCustomProposal;
   final bool supportsSixPassengers;
 
-  /// Desde perfil: un solo bloque (sin asistente lineal); no avanzar de paso al guardar.
   final bool singleStepFromProfile;
 
-  /// Snack de UX: perfil pidió paso [profileRedirectFromStep] y el servidor derivó [profileRedirectToStep].
   final int? profileRedirectFromStep;
   final int? profileRedirectToStep;
 
-  /// Tras 409 `REG_PASSENGER_EXISTS_UPGRADE_REQUIRED`: pedir desafío (WA inbound o código) y reenviar personal-info.
   final bool passengerUpgradeOtpRequired;
 
   DriverRegistrationFlowState copyWith({
@@ -264,6 +248,21 @@ class DriverRegistrationFlowState {
     return n == 'bolivia';
   }
 
+  GeoCountry? get selectedCountry {
+    final name = selectedCountryName;
+    if (name == null || name.isEmpty) return null;
+    for (final country in countries) {
+      if (country.name == name) return country;
+    }
+    return null;
+  }
+
+  bool get registrationOpen {
+    final country = selectedCountry;
+    if (country != null) return countryRegistrationIsOpen(country);
+    return isBoliviaSelected;
+  }
+
   bool get canDeclareSixPassengerSeats {
     if (catalogTransportMode == 'motorcycle') return false;
     final cat = vehicleCatalog;
@@ -297,14 +296,12 @@ class DriverRegistrationFlowController
   Future<void>? _rehydrateInFlight;
   int? _lastRehydratedStep;
 
-  /// Reintentos breves antes de caer a Base64 en JSON (reduce evidencias inline gigantes en DB).
   static const List<Duration> _presignRetryDelays = [
     Duration.zero,
     Duration(milliseconds: 450),
     Duration(milliseconds: 1100),
   ];
 
-  /// Vehículo: un intento extra (S3 / red inestable en 4 PUT seguidos).
   static const List<Duration> _vehiclePresignRetryDelays = [
     Duration.zero,
     Duration(milliseconds: 450),
@@ -513,7 +510,6 @@ class DriverRegistrationFlowController
     );
   }
 
-  /// Reinicia el flujo (modos aislados: galería / agregar vehículo).
   void resetFlow() {
     _lastRehydratedStep = null;
     state = const DriverRegistrationFlowState();
@@ -610,7 +606,7 @@ class DriverRegistrationFlowController
       if (registrationFieldIsBlank(state.carUuid)) {
         state = state.copyWith(carUuid: pick.vehicleAssetId);
       }
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
   }
 
   Future<bool> rehydrateFromServerIfNeeded(
@@ -710,10 +706,9 @@ class DriverRegistrationFlowController
     try {
       final images = await _repo.fetchRegisteredImages();
       applyRegisteredImagesToForm(form: form, data: images);
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
   }
 
-  /// Flujo solo vehículo (sesión ya activa, ej. conductor con vehículos que agrega otro).
   Future<void> applyAddVehicleOnlyFromSession() async {
     state = state.copyWith(loading: true, clearGlobalError: true);
     try {
@@ -748,7 +743,6 @@ class DriverRegistrationFlowController
     }
   }
 
-  /// Solo paso 5 (galería) para un `vehicle_asset_id` ya creado (p. ej. falló la subida antes).
   Future<void> applyCompleteVehicleGalleryFromSession(
     String vehicleAssetId,
   ) async {
@@ -793,8 +787,6 @@ class DriverRegistrationFlowController
     }
   }
 
-  /// Desde [DriverProfile]: abre un paso concreto del flujo (0–5) con sesión existente.
-  /// No cierra con “registro completo” — permite reenviar documentos aunque el fase global sea `complete`.
   Future<bool> openProfileRegistrationStep(
     int flowStep, {
     int? preselectedCountryId,
@@ -871,7 +863,6 @@ class DriverRegistrationFlowController
     }
   }
 
-  /// `true` = registro ya completo según servidor (ir al home).
   Future<bool> applyResumeFromApi() async {
     state = state.copyWith(loading: true, clearGlobalError: true);
     try {
@@ -881,7 +872,7 @@ class DriverRegistrationFlowController
         return true;
       }
       final step = st.suggestedClientStep;
-      // Solo falta vehículo/fotos: el gate post-auth abre `addVehicleOnly` (no este wizard).
+
       if (step >= 4) {
         state = state.copyWith(loading: false, clearProfileRedirect: true);
         return true;
@@ -949,7 +940,12 @@ class DriverRegistrationFlowController
           compatSelectedServiceTypeId: null,
         );
       } else {
-        final tid = cat.vehicleTypes.first.id;
+        final preferMotorcycle =
+            (state.selectedCountry?.isoCode ?? '').toUpperCase() == 'CO';
+        final preferred = preferMotorcycle
+            ? _vehicleTypeForTransportMode(cat, 'motorcycle')
+            : null;
+        final tid = preferred?.id ?? cat.vehicleTypes.first.id;
         final cats = cat.categoriesForType(tid);
         if (cats.isEmpty) {
           state = state.copyWith(
@@ -959,6 +955,7 @@ class DriverRegistrationFlowController
             selectedVehicleCategoryId: null,
             selectedEnabledServiceTypeIds: const [],
             compatSelectedServiceTypeId: null,
+            catalogTransportMode: _catalogTransportModeStringForVehicleType(cat, tid),
           );
         } else {
           final c0 = cats.first;
@@ -970,6 +967,7 @@ class DriverRegistrationFlowController
             selectedEnabledServiceTypeIds:
                 _enabledServiceIdsDefaultStandardOnly(cat, c0),
             compatSelectedServiceTypeId: null,
+            catalogTransportMode: _catalogTransportModeStringForVehicleType(cat, tid),
           );
         }
       }
@@ -983,6 +981,7 @@ class DriverRegistrationFlowController
           ),
         );
       }
+      _preferMotorcycleForColombia();
     } catch (e) {
       state = state.copyWith(
         vehicleCatalogLoading: false,
@@ -994,7 +993,6 @@ class DriverRegistrationFlowController
     }
   }
 
-  /// `road_vehicle` | `motorcycle` según `fleet.vehicle_types` (livianos/carga vs dos ruedas).
   String _catalogTransportModeStringForVehicleType(
     VehicleCatalog cat,
     int typeId,
@@ -1067,7 +1065,21 @@ class DriverRegistrationFlowController
     return cats.first;
   }
 
-  /// Filtra marca/modelo (catálogo DB) y alinea tipo/categoría según `fleet.*` (p. ej. two_wheeler).
+  void _preferMotorcycleForColombia() {
+    if ((state.selectedCountry?.isoCode ?? '').toUpperCase() != 'CO') return;
+    final cat = state.vehicleCatalog;
+    if (cat == null || cat.compatibilityMode) return;
+    if (state.catalogVehicleModelId != null) return;
+    if (state.catalogTransportMode == 'motorcycle') return;
+    if (cat.catalogExtensionsAvailable) {
+      setCatalogTransportMode('motorcycle');
+      return;
+    }
+    final vt = _vehicleTypeForTransportMode(cat, 'motorcycle');
+    if (vt == null || state.selectedVehicleTypeId == vt.id) return;
+    selectVehicleCatalogType(vt.id);
+  }
+
   void setCatalogTransportMode(String mode) {
     final cat = state.vehicleCatalog;
     if (cat == null || !cat.catalogExtensionsAvailable) return;
@@ -1115,7 +1127,6 @@ class DriverRegistrationFlowController
     );
   }
 
-  /// Marca/modelo catch-all + propuesta en un solo `copyWith` (no borra la propuesta).
   void applyCatalogCustomSelection({
     int? manufacturerId,
     int? modelId,
@@ -1188,7 +1199,6 @@ class DriverRegistrationFlowController
     state = state.copyWith(supportsSixPassengers: value);
   }
 
-  /// Prioriza servicio tipo estándar/económico entre los permitidos; si no hay match, el primero.
   int? _defaultServiceTypeIdPreferStandard(
     VehicleCatalog vcat,
     List<int> allowedIds,
@@ -1225,7 +1235,6 @@ class DriverRegistrationFlowController
     return allowedIds.first;
   }
 
-  /// Solo IDs registrables (sin exclusivo) y por defecto únicamente el estándar.
   List<int> _enabledServiceIdsDefaultStandardOnly(
     VehicleCatalog cat,
     VehicleCatalogCategory category,
@@ -1237,11 +1246,15 @@ class DriverRegistrationFlowController
     return [reg.first];
   }
 
-  String? _phoneCodeForCountryName(String countryName) {
+  GeoCountry? _countryByName(String countryName) {
     for (final c in state.countries) {
-      if (c.name == countryName) return c.phoneCode;
+      if (c.name == countryName) return c;
     }
     return null;
+  }
+
+  String? _phoneCodeForCountryName(String countryName) {
+    return _countryByName(countryName)?.phoneCode;
   }
 
   int? _countryIdForName(String countryName) {
@@ -1251,7 +1264,6 @@ class DriverRegistrationFlowController
     return null;
   }
 
-  /// `registration.country_id` en alta v2 sin pasar por paso personal (login incompleto, agregar vehículo).
   Future<void> _ensureCountryIdForVehicleOnly() async {
     if (state.selectedCountryId != null) return;
     try {
@@ -1276,13 +1288,13 @@ class DriverRegistrationFlowController
         );
         return;
       }
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
     if (state.countries.isEmpty) {
       await loadCountries();
     }
     GeoCountry? bolivia;
     for (final c in state.countries) {
-      if (c.name.toLowerCase().trim() == 'bolivia') {
+      if (countryIsBolivia(c)) {
         bolivia = c;
         break;
       }
@@ -1304,10 +1316,7 @@ class DriverRegistrationFlowController
     state = state.copyWith(loading: true, clearGlobalError: true);
     try {
       final list = await _repo.fetchCountries();
-      // UI v1: solo Bolivia visible en registro (catálogo completo sigue en backend).
-      final visible = list
-          .where((c) => c.name.toLowerCase().trim() == 'bolivia')
-          .toList();
+      final visible = visibleDriverRegistrationCountries(list);
       state = state.copyWith(loading: false, countries: visible);
     } catch (e) {
       state = state.copyWith(
@@ -1334,10 +1343,13 @@ class DriverRegistrationFlowController
     }
 
     final phoneCode = _phoneCodeForCountryName(name);
-    final isBo = name.toLowerCase().trim() == 'bolivia';
     final countryId = _countryIdForName(name);
+    final match = _countryByName(name);
+    final open = match != null
+        ? countryRegistrationIsOpen(match)
+        : name.toLowerCase().trim() == 'bolivia';
 
-    if (!isBo) {
+    if (!open) {
       state = state.copyWith(
         selectedCountryName: name,
         selectedCountryPhoneCode: phoneCode,
@@ -1349,6 +1361,52 @@ class DriverRegistrationFlowController
         boliviaOnlyMessage:
             'Este país aún no cuenta con cobertura del servicio TEXIAPP.',
       );
+      return;
+    }
+
+    if (match != null && !countryIsBolivia(match)) {
+      state = state.copyWith(
+        selectedCountryName: name,
+        selectedCountryPhoneCode: phoneCode,
+        selectedCountryId: countryId,
+        clearBoliviaMessage: true,
+        clearLocality: true,
+        clearDepartmentName: true,
+        clearLicenseCategories: true,
+        loading: true,
+        clearGlobalError: true,
+      );
+      try {
+        final depts = await _repo.fetchDepartmentsForCountry(name);
+        var licenseCats = <DriverLicenseCategory>[];
+        if (countryId != null) {
+          try {
+            licenseCats = await _repo.fetchLicenseCategories(
+              countryId: countryId,
+            );
+          } catch (_) {
+            licenseCats = const [];
+          }
+        }
+        state = state.copyWith(
+          loading: false,
+          departments: depts,
+          licenseCategories: licenseCats,
+          clearDepartments: false,
+        );
+        _preferMotorcycleForColombia();
+      } catch (e) {
+        state = state.copyWith(
+          loading: false,
+          clearDepartments: true,
+          clearDepartmentName: true,
+          licenseCategories: const [],
+          globalError: e.toString().replaceFirst(
+            'DriverRegistrationException: ',
+            '',
+          ),
+        );
+      }
       return;
     }
 
@@ -1643,10 +1701,6 @@ class DriverRegistrationFlowController
     }
   }
 
-  /// Misma pantalla visual: identidad (`document_type` 1) y luego licencia (categoría).
-  /// El orden interno no cambia; si identidad ya existe, se avanza a licencia.
-  /// Las fotos se reenvían a licencia con purpose `license_*` (el backend no acepta
-  /// keys de `identity_*` en el bloque licencia).
   Future<void> submitCombinedIdentityAndLicenseDocuments({
     required String uuid,
     required String documentNumber,
@@ -1701,36 +1755,36 @@ class DriverRegistrationFlowController
     );
   }
 
+  List<DriverLicenseCategory> _licenseCatalogOrBoliviaSafety(
+    List<DriverLicenseCategory> cats,
+  ) {
+    if (cats.isNotEmpty) return cats;
+    final name = state.selectedCountryName?.trim() ?? '';
+    if (name.isNotEmpty && !state.isBoliviaSelected) return const [];
+    return List<DriverLicenseCategory>.from(
+      DriverLicenseCategory.legacyBoliviaFallback,
+    );
+  }
+
   Future<void> ensureLicenseCategoriesLoaded() async {
     if (state.licenseCategories.isNotEmpty) return;
     final countryId = state.selectedCountryId;
     if (countryId == null) {
       state = state.copyWith(
-        licenseCategories: List<DriverLicenseCategory>.from(
-          DriverLicenseCategory.legacyBoliviaFallback,
-        ),
+        licenseCategories: _licenseCatalogOrBoliviaSafety(const []),
       );
       return;
     }
     try {
-      var cats = await _repo.fetchLicenseCategories(countryId: countryId);
-      if (cats.isEmpty) {
-        cats = List<DriverLicenseCategory>.from(
-          DriverLicenseCategory.legacyBoliviaFallback,
-        );
-      }
-      state = state.copyWith(licenseCategories: cats);
+      final cats = await _repo.fetchLicenseCategories(countryId: countryId);
+      state = state.copyWith(licenseCategories: _licenseCatalogOrBoliviaSafety(cats));
     } catch (_) {
       state = state.copyWith(
-        licenseCategories: List<DriverLicenseCategory>.from(
-          DriverLicenseCategory.legacyBoliviaFallback,
-        ),
+        licenseCategories: _licenseCatalogOrBoliviaSafety(const []),
       );
     }
   }
 
-  /// Tras licencia: envía a revisión, hace login y entra al home.
-  /// El formulario de vehículo se abre desde el home si `needs_vehicle_registration`.
   Future<void> completeLoginAndContinue({
     required String fullPhone,
     required String password,
@@ -1784,11 +1838,9 @@ class DriverRegistrationFlowController
       }
     }
 
-    // Login listo: el home valida me-profile y abre el formulario de vehículo si falta.
     state = state.copyWith(loading: false, clearGlobalError: true);
   }
 
-  /// El backend suele devolver este texto cuando bloquea login hasta terminar el alta.
   bool _messageSuggestsIncompleteRegistrationOnly(String message) {
     final m = message.toLowerCase();
     return m.contains('activo') ||
@@ -1868,8 +1920,7 @@ class DriverRegistrationFlowController
       final regIds = registrationServiceTypeIdsForCategory(vcat, category);
       var effectiveRegIds = List<int>.from(regIds);
       if (effectiveRegIds.isEmpty) {
-        // Fallback controlado: algunos entornos preprod aún no cargan vínculos
-        // category->service. Permitimos continuar con "standard/economy" si existe.
+
         final all = vcat.serviceTypes.map((s) => s.id).toList(growable: false);
         final fb = _defaultServiceTypeIdPreferStandard(vcat, all);
         if (fb != null) {
@@ -1996,6 +2047,11 @@ class DriverRegistrationFlowController
           codes.every((c) => c.toLowerCase().contains('moto'));
       if (isMoto) {
         body['passenger_specs'] = <String, dynamic>{'seat_count_total': 1};
+        final meta = Map<String, dynamic>.from(
+          body['metadata'] as Map<String, dynamic>? ?? const {},
+        );
+        meta['transport_mode'] = 'motorcycle';
+        body['metadata'] = meta;
       } else {
         body['passenger_specs'] = <String, dynamic>{
           'seat_count_total': state.supportsSixPassengers ? 6 : 4,
@@ -2030,11 +2086,7 @@ class DriverRegistrationFlowController
   }) async {
     state = state.copyWith(loading: true, clearGlobalError: true);
     try {
-      // Mismo criterio que documentos con presign: **siempre** intentar PUT por URL firmada
-      // (`/api/v2/vehicles/media/presign`). El flag `presign_upload_available` del personal-info
-      // solo refiere al relay de **registro conductor**; el vehículo puede tener presign activo
-      // aunque el flag sea false — antes omitíamos presign y mandábamos 4× Base64 (JSON enorme
-      // → 500 HTML en nginx).
+
       Future<Map<String, dynamic>> slot({
         required String purpose,
         required String imageName,
@@ -2077,7 +2129,6 @@ class DriverRegistrationFlowController
         };
       }
 
-      // Secuencial: menos presión concurrente en presign/S3 que cuatro en paralelo.
       final cars = <Map<String, dynamic>>[
         await slot(
           purpose: 'vehicle_front',
@@ -2117,7 +2168,6 @@ class DriverRegistrationFlowController
     }
   }
 
-  /// Reemplazo parcial de ángulos (perfil, bloque aún no verificado).
   Future<void> submitVehicleImagesChanged({
     required String carId,
     String? frontB64,

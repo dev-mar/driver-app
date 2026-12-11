@@ -93,7 +93,7 @@ class DriverNoticesRepository {
         path: '/api/v2/driver/notices/${campaignId.trim()}/read',
         flow: 'driver_notices_read',
       );
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
   }
 
   Future<void> markAllRead() async {
@@ -102,7 +102,7 @@ class DriverNoticesRepository {
         path: '/api/v2/driver/notices/read-all',
         flow: 'driver_notices_read_all',
       );
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
   }
 }
 

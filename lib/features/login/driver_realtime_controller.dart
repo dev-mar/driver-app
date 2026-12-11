@@ -71,35 +71,28 @@ class DriverRealtimeController extends StateNotifier<DriverRealtimeState>
   int _availabilityReconnectAttempts = 0;
   int _tripReconnectAttempts = 0;
   final Set<String> _tripRatingInFlight = <String>{};
-  /// Solicitudes que el pasajero ya cerró. Una oferta tardía de ese viaje no vuelve a la lista.
+
   final Map<String, int> _retiredOfferUntilMs = <String, int>{};
   final Map<int, Future<List<DriverRatingFeedbackItem>>>
   _ratingCatalogInFlight = <int, Future<List<DriverRatingFeedbackItem>>>{};
   DateTime? _lastTouchReconnect;
   bool _disposed = false;
 
-  /// `true` tras apagar el switch o logout: no auto-reconectar por `onDisconnect`.
   bool _userRequestedOffline = false;
   bool _suppressNextDisconnectHandling = false;
 
-  /// `true` mientras el conductor quiere estar disponible (switch ON en esta sesión).
   bool _availabilitySessionDesired = false;
 
-  /// Si el conductor intenta finalizar viaje sin socket conectado (por red
-  /// caída o background), guardamos el tripId para reintentarlo en
-  /// cuanto se restablezca la conexión.
   String? _pendingTripCompletedTripId;
   bool _isRefreshingDriverPhoto = false;
   DateTime? _lastDriverPhotoRefreshAt;
 
-  /// Última vez que el servidor recibió `location:update` (anti saturación).
   DateTime? _lastLocationEmittedAt;
   static const _locationEmitMinInterval = Duration(milliseconds: 2800);
   static const int _availabilityReconnectBaseMs = 900;
   static const int _tripReconnectBaseMs = 700;
   static const int _reconnectMaxDelayMs = 12000;
 
-  /// Evita `checkPermission` repetido en reconexiones seguidas.
   DateTime? _locationPermissionCachedAt;
   LocationPermission? _locationPermissionCached;
 

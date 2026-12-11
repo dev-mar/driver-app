@@ -178,7 +178,6 @@ Future<BitmapDescriptor> buildDriverWaypointMapPinIcon({
   );
 }
 
-/// Pin con el nombre de calle encima, para el detalle de solicitud.
 Future<BitmapDescriptor> buildDriverLabeledWaypointPinIcon({
   required Color fill,
   required String label,

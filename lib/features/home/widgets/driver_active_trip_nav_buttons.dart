@@ -6,7 +6,6 @@ import '../../../core/theme/app_foundation.dart';
 import '../../../gen_l10n/app_localizations.dart';
 import 'driver_maps_navigate_mark.dart';
 
-/// Origen primero mientras el conductor todavía no inició el viaje.
 bool driverNavigateToPickupFirst(String status) {
   switch (status) {
     case 'accepted':
@@ -22,8 +21,6 @@ bool driverNavigateToPickupFirst(String status) {
   }
 }
 
-/// Atajo compacto a Maps, alineado a las direcciones del viaje.
-/// No imita los CTA primarios (Llegué / Iniciar).
 class DriverAssistedTripNavButtons extends StatelessWidget {
   const DriverAssistedTripNavButtons({
     super.key,
@@ -112,7 +109,6 @@ class DriverAssistedTripNavButtons extends StatelessWidget {
   }
 }
 
-/// Mismo atajo que la tarjeta, en el círculo del mapa (debajo del GPS).
 class DriverMapAssistedNavButton extends StatelessWidget {
   const DriverMapAssistedNavButton({
     super.key,

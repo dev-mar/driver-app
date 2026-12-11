@@ -5,7 +5,6 @@ import '../../core/network/driver_session_guard.dart';
 import 'driver_realtime_state.dart';
 import '../home/widgets/driver_trip_cancel_reason.dart';
 
-/// REST auxiliar del flujo realtime (foto perfil, gates online, rating, créditos).
 class DriverTripRestService {
   DriverTripRestService({DriverApiClient? client})
       : _client = client ?? DriverApiClient();
@@ -17,7 +16,6 @@ class DriverTripRestService {
 
   Future<bool> tryRefreshSession() => _client.tryRefreshSession();
 
-  /// Acepta la oferta por HTTP. Un solo intento: el servidor no es idempotente.
   Future<DriverTripAcceptResult> acceptTripOffer(String tripId) async {
     try {
       final res = await _client.postWithRetry<Map<String, dynamic>>(

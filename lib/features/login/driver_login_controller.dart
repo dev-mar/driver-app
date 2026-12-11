@@ -15,11 +15,6 @@ final driverLoginControllerProvider =
   return DriverLoginController();
 });
 
-/// Convención de errores (login/realtime):
-/// 1) Controller emite `errorCode` estable (no texto UI hardcodeado).
-/// 2) UI mapea `errorCode` -> `l10n`.
-/// 3) `errorMessage` queda solo como fallback para mensajes backend.
-/// 4) Códigos nuevos deben agregarse también al mapping de pantalla.
 class DriverLoginState {
   final String? errorMessage;
   final String? errorCode;
@@ -39,9 +34,6 @@ class DriverLoginController extends StateNotifier<DriverLoginState> {
 
   final DriverApiClient _api;
 
-  /// [driverRegistrationInProgress]: el conductor aún debe cargar vehículo; el backend
-  /// puede exigir este flag para devolver token aunque el perfil no esté "activo".
-  /// [cancelPendingDeletion]: cancela eliminación programada y continúa login normal.
   Future<bool> login({
     required String fullPhone,
     required String password,
@@ -69,7 +61,7 @@ class DriverLoginController extends StateNotifier<DriverLoginState> {
       final data = Map<String, dynamic>.from(raw as Map);
 
       if (data['success'] != true) {
-        // Algunos backends envían token en data aunque success sea false.
+
         if (await _tryPersistTokenFromLoginPayload(data, fullPhone: fullPhone)) {
           return true;
         }
@@ -143,7 +135,6 @@ class DriverLoginController extends StateNotifier<DriverLoginState> {
     );
   }
 
-  /// Extrae token de `data` / `data.data` (nombres habituales en APIs).
   Future<bool> _tryPersistTokenFromLoginPayload(
     Map<String, dynamic> root, {
     required String fullPhone,
@@ -188,7 +179,6 @@ class DriverLoginController extends StateNotifier<DriverLoginState> {
     return false;
   }
 
-  /// Cierra sesión: borra el token. Navegar a /login después con GoRouter.
   Future<void> logout() async {
     DriverRegistrationResumeGate.invalidate(resetVehicleFormSkip: true);
     await DriverPushTokenService.instance.revokeAllOnServerIfPossible();

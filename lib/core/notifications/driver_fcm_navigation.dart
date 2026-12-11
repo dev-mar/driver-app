@@ -3,21 +3,17 @@ import 'package:flutter/foundation.dart';
 
 import '../router/app_router.dart';
 
-/// Contador que incrementa cuando el usuario abre la app desde un tap en FCM
-/// (`event=trip_offer`). [DriverHomeScreen] muestra un SnackBar y fusiona la oferta.
 final ValueNotifier<int> driverFcmTripOfferOpenBump = ValueNotifier<int>(0);
 final ValueNotifier<int> driverTripChatOpenBump = ValueNotifier<int>(0);
 final ValueNotifier<int> driverPassengerEnRouteBump = ValueNotifier<int>(0);
 final ValueNotifier<int> driverTripCancelledBump = ValueNotifier<int>(0);
 
-/// Datos de la última notificación de oferta abierta (se consume una vez en Home).
 Map<String, String>? _pendingTripOfferFromNotification;
 String? _pendingTripChatTripIdFromNotification;
 String? _pendingPassengerEnRouteTripId;
 DateTime? _pendingPassengerEnRouteAt;
 String? _pendingTripCancelledId;
 
-/// Obtiene y borra el payload guardado al abrir desde la notificación.
 Map<String, String>? takePendingTripOfferFromNotification() {
   final m = _pendingTripOfferFromNotification;
   _pendingTripOfferFromNotification = null;
@@ -81,7 +77,6 @@ void _markPendingDriverTripChatOpen(String tripId) {
   return (tripId: payload, openChat: false);
 }
 
-/// Llamar desde [FirebaseMessaging.onMessageOpenedApp] y [getInitialMessage].
 void handleDriverFcmNotificationOpen(RemoteMessage message) {
   final event = message.data['event']?.toString();
   if (event == 'trip_cancelled') {

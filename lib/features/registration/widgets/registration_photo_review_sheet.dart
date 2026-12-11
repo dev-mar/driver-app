@@ -9,7 +9,6 @@ import '../../../gen_l10n/app_localizations.dart';
 
 enum RegistrationPhotoReviewAction { confirmed, retake, cancelled }
 
-/// Salida de [showRegistrationPhotoReviewSheet]. Si [action] es [confirmed], [path] es la ruta final.
 @immutable
 class RegistrationPhotoReviewOutcome {
   const RegistrationPhotoReviewOutcome.confirmed(String this.path)
@@ -27,7 +26,6 @@ class RegistrationPhotoReviewOutcome {
   final String? path;
 }
 
-/// Vista previa + acciones antes de comprimir a Base64. El recorte solo si el usuario elige «Recortar».
 Future<RegistrationPhotoReviewOutcome?> showRegistrationPhotoReviewSheet(
   BuildContext context, {
   required String imagePath,

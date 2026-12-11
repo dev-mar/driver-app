@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_colors.dart';
 
-/// Fila informativa discreta (icono + texto) para avisos no bloqueantes en registro.
 class RegistrationSoftInfoRow extends StatelessWidget {
   const RegistrationSoftInfoRow({super.key, required this.text});
 

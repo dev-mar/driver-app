@@ -1,4 +1,3 @@
-// GENERATED — editar con cuidado; regenerar: node tool/extract_registration_steps.mjs
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -8,6 +7,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_foundation.dart';
 import '../../../../gen_l10n/app_localizations.dart';
 import '../../driver_registration_controller.dart';
+import '../../operating_country.dart';
 import '../../registration_flow_bindings.dart';
 import '../../registration_flow_helpers.dart';
 import '../../registration_step_actions.dart';
@@ -108,14 +108,14 @@ class RegistrationStepPersonal extends ConsumerWidget {
                       initialValue: flow.selectedDepartmentName,
                       decoration: InputDecoration(
                         labelText: l10n.driverRegFieldDepartment,
-                        hintText: flow.isBoliviaSelected
+                        hintText: flow.registrationOpen
                             ? null
                             : l10n.driverRegNoCoverageInCountry,
                       ),
                       items: flow.departments
                           .map((d) => DropdownMenuItem(value: d.name, child: Text(d.name)))
                           .toList(),
-                      onChanged: (!flow.isBoliviaSelected || flow.departments.isEmpty)
+                      onChanged: (!flow.registrationOpen || flow.departments.isEmpty)
                           ? null
                           : (v) {
                               notifier.selectDepartment(v);
@@ -123,7 +123,7 @@ class RegistrationStepPersonal extends ConsumerWidget {
                               unawaited(actions.persistDraft());
                             },
                       validator: (v) {
-                        if (!flow.isBoliviaSelected) return null;
+                        if (!flow.registrationOpen) return null;
                         return v == null || v.isEmpty ? l10n.driverRegValidationSelectDepartment : null;
                       },
                     ),
@@ -140,9 +140,9 @@ class RegistrationStepPersonal extends ConsumerWidget {
                           initialValue: locOk ? flow.selectedLocalityId : null,
                           decoration: InputDecoration(
                             labelText: l10n.driverRegFieldLocality,
-                            hintText: flow.isBoliviaSelected && locs.isEmpty
+                            hintText: flow.registrationOpen && locs.isEmpty
                                 ? l10n.driverRegChooseDepartmentFirst
-                                : (!flow.isBoliviaSelected ? l10n.driverRegNoCoverageInCountry : null),
+                                : (!flow.registrationOpen ? l10n.driverRegNoCoverageInCountry : null),
                           ),
                           items: locs
                               .map(
@@ -162,7 +162,7 @@ class RegistrationStepPersonal extends ConsumerWidget {
                                   unawaited(actions.persistDraft());
                                 },
                           validator: (v) {
-                            if (!flow.isBoliviaSelected) return null;
+                            if (!flow.registrationOpen) return null;
                             return v == null ? l10n.driverRegValidationSelectLocality : null;
                           },
                         );
@@ -302,49 +302,64 @@ class RegistrationStepPersonal extends ConsumerWidget {
                         ),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: TextFormField(
-                            controller: bindings.phoneLocalCtrl,
-                            enabled: flow.selectedCountryPhoneCode != null,
-                            decoration: InputDecoration(
-                              labelText: l10n.driverRegFieldPhoneNumber,
-                              floatingLabelBehavior: FloatingLabelBehavior.always,
-                              hintText: flow.selectedCountryPhoneCode != null
-                                  ? (registrationPhoneCountryIsBolivia(
-                                          phoneCode: flow.selectedCountryPhoneCode,
-                                          countryName: flow.selectedCountryName,
-                                        )
-                                      ? l10n.driverRegHintBoliviaLocalPhone
-                                      : l10n.driverRegHintLocalDigitsOnly)
-                                  : l10n.driverRegChooseCountryFirst,
-                            ),
-                            keyboardType: TextInputType.phone,
-                            inputFormatters: registrationPhoneCountryIsBolivia(
-                              phoneCode: flow.selectedCountryPhoneCode,
-                              countryName: flow.selectedCountryName,
-                            )
-                                ? [
-                                    FilteringTextInputFormatter.digitsOnly,
-                                    const BoliviaLocalPhoneInputFormatter(),
-                                  ]
-                                : driverIntlPhoneInputFormatters(),
-                            validator: (v) {
-                              if (flow.selectedCountryPhoneCode == null) {
-                                return l10n.driverRegValidationSelectCountry;
-                              }
-                              final d = (v ?? '').replaceAll(RegExp(r'\D'), '');
-                              if (registrationPhoneCountryIsBolivia(
-                                phoneCode: flow.selectedCountryPhoneCode,
-                                countryName: flow.selectedCountryName,
-                              )) {
-                                if (!isValidBoliviaLocalMobile(d)) {
-                                  return l10n.driverRegValidationBoliviaPhoneInvalid;
-                                }
-                                return null;
-                              }
-                              if (d.length < 6) {
-                                return l10n.driverRegValidationBoliviaPhoneInvalid;
-                              }
-                              return null;
+                          child: Builder(
+                            builder: (_) {
+                              final selected = flow.selectedCountry;
+                              final boliviaPhone = selected != null
+                                  ? countryIsBolivia(selected)
+                                  : registrationPhoneCountryIsBolivia(
+                                      phoneCode: flow.selectedCountryPhoneCode,
+                                      countryName: flow.selectedCountryName,
+                                    );
+                              final foreignRule = !boliviaPhone && selected != null
+                                  ? phoneRuleForRegistration(selected)
+                                  : null;
+                              return TextFormField(
+                                controller: bindings.phoneLocalCtrl,
+                                enabled: flow.selectedCountryPhoneCode != null,
+                                decoration: InputDecoration(
+                                  labelText: l10n.driverRegFieldPhoneNumber,
+                                  floatingLabelBehavior: FloatingLabelBehavior.always,
+                                  hintText: flow.selectedCountryPhoneCode != null
+                                      ? (boliviaPhone
+                                          ? l10n.driverRegHintBoliviaLocalPhone
+                                          : l10n.driverRegHintLocalDigitsOnly)
+                                      : l10n.driverRegChooseCountryFirst,
+                                ),
+                                keyboardType: TextInputType.phone,
+                                inputFormatters: boliviaPhone
+                                    ? [
+                                        FilteringTextInputFormatter.digitsOnly,
+                                        const BoliviaLocalPhoneInputFormatter(),
+                                      ]
+                                    : (foreignRule != null
+                                        ? [
+                                            FilteringTextInputFormatter.digitsOnly,
+                                            LengthLimitingTextInputFormatter(
+                                              foreignRule.maxDigits,
+                                            ),
+                                          ]
+                                        : driverIntlPhoneInputFormatters()),
+                                validator: (v) {
+                                  if (flow.selectedCountryPhoneCode == null) {
+                                    return l10n.driverRegValidationSelectCountry;
+                                  }
+                                  final d = (v ?? '').replaceAll(RegExp(r'\D'), '');
+                                  if (boliviaPhone) {
+                                    if (!isValidBoliviaLocalMobile(d)) {
+                                      return l10n.driverRegValidationBoliviaPhoneInvalid;
+                                    }
+                                    return null;
+                                  }
+                                  if (foreignRule != null) {
+                                    if (!localPhoneMatchesRule(d, foreignRule)) {
+                                      return l10n.driverRegValidationBoliviaPhoneInvalid;
+                                    }
+                                    return null;
+                                  }
+                                  return l10n.driverRegNoCoverageInCountry;
+                                },
+                              );
                             },
                           ),
                         ),

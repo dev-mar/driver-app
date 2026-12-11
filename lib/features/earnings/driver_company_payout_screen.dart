@@ -12,7 +12,6 @@ import 'driver_company_payout_models.dart';
 import 'driver_company_payout_repository.dart';
 import 'driver_topup_receipt_picker.dart';
 
-/// Por cobrar TEXIAPP: saldo cobrable, ticket de cobro con QR e historial.
 class DriverCompanyPayoutScreen extends StatefulWidget {
   const DriverCompanyPayoutScreen({super.key});
 

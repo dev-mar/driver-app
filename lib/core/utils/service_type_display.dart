@@ -1,6 +1,5 @@
 import '../../gen_l10n/app_localizations.dart';
 
-/// Etiqueta amigable para tipos de servicio mostrados al usuario (API puede traer nombres legacy).
 String displayServiceTypeName(String raw, AppLocalizations l10n, {String? code}) {
   final s = raw.trim().toLowerCase();
   final c = (code ?? '').trim().toLowerCase();
@@ -24,7 +23,6 @@ String displayServiceTypeName(String raw, AppLocalizations l10n, {String? code})
   return raw.trim();
 }
 
-/// Lista de servicios (coma, punto medio, barra) con el mismo mapeo visual.
 String displayEnabledServiceLabels(String? raw, AppLocalizations l10n) {
   final t = (raw ?? '').trim();
   if (t.isEmpty) return '';

@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// Recojo vs destino: el fallback visual sigue el rail de la card.
 enum DriverTripPlaceKind { pickup, destination }
 
-/// Icono de lugar a partir de la dirección (aeropuerto, casa, hospital, etc.).
-///
-/// Si no hay pista clara, recojo usa pin y destino usa bandera.
 IconData resolveDriverTripPlaceIcon(
   String? address, {
   required DriverTripPlaceKind kind,

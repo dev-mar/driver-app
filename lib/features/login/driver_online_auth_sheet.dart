@@ -5,7 +5,6 @@ import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_motion.dart';
 import '../../gen_l10n/app_localizations.dart';
 
-/// Hoja inferior previa a `local_auth`: misma seguridad, UX fluida y animada.
 Future<bool> showDriverOnlineAuthPrompt(
   BuildContext context,
   AppLocalizations l10n,
@@ -34,13 +33,10 @@ class _DriverOnlineAuthSheetState extends State<_DriverOnlineAuthSheet>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
-  /// Asa + línea: aparición rápida
   late final Animation<double> _topFade;
 
-  /// Icono principal: escala con ligero rebote
   late final Animation<double> _iconScale;
 
-  /// Textos y botones: fade + deslizamiento suave
   late final Animation<double> _bodyFade;
   late final Animation<Offset> _bodySlide;
 

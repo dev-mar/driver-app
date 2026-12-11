@@ -9,7 +9,6 @@ import '../../core/ui/driver_language_picker_sheet.dart';
 import '../../core/ui/driver_secondary_scaffold.dart';
 import '../../gen_l10n/app_localizations.dart';
 
-/// Ajustes generales de la app (idioma y futuras opciones).
 class DriverAppSettingsScreen extends ConsumerWidget {
   const DriverAppSettingsScreen({super.key});
 

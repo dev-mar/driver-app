@@ -1,7 +1,6 @@
 import '../../gen_l10n/app_localizations.dart';
 import '../login/driver_realtime_state.dart';
 
-/// Mensaje l10n para `DriverRealtimeState.errorCode` (home / switch online).
 String? driverHomeOnlineErrorMessage({
   required AppLocalizations l10n,
   required DriverRealtimeState realtime,

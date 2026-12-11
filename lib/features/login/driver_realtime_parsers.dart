@@ -1,4 +1,3 @@
-/// Utilidades de parseo compartidas entre socket bindings y controller.
 (double?, double?) parseDriverLatLng(
   dynamic map,
   String latKey,

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Callbacks compartidos entre pasos del flujo de registro.
 class RegistrationStepActions {
   const RegistrationStepActions({
     required this.onFormChanged,

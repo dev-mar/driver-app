@@ -8,7 +8,6 @@ import '../../login/driver_trip_offer.dart';
 const Color kDriverTripPaymentCash = Color(0xFF34D399);
 const Color kDriverTripPaymentQr = Color(0xFF38BDF8);
 
-/// Chip discreto de forma de pago (efectivo vs QR) en viaje activo.
 class DriverTripPaymentChip extends StatelessWidget {
   const DriverTripPaymentChip({
     super.key,
@@ -54,7 +53,6 @@ class DriverTripPaymentChip extends StatelessWidget {
   }
 }
 
-/// Bloque de forma de pago al mismo peso visual que «TEXIAPP cubre».
 class DriverTripPaymentTile extends StatelessWidget {
   const DriverTripPaymentTile({
     super.key,

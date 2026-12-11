@@ -1,11 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// URLs legales (Play Store: privacidad accesible desde la app).
-///
-/// Override prod/dev con `--dart-define`:
-/// - `TEXI_PRIVACY_POLICY_URL`
-/// - `TEXI_TERMS_URL`
-/// - `TEXI_ACCOUNT_DELETION_URL`
 class DriverLegalConfig {
   DriverLegalConfig._();
 
@@ -47,7 +41,6 @@ class DriverLegalConfig {
     return _isSpanish(locale) ? _termsEsDefault : _termsEnDefault;
   }
 
-  /// Solicitud de eliminación de cuenta (Google Play User Data policy).
   static String accountDeletionUrl(Locale locale) {
     final override = _accountDeletionUrlRaw.trim();
     if (override.isNotEmpty) return override;

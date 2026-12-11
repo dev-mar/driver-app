@@ -15,7 +15,6 @@ import '../session/driver_operational_profile.dart';
 import 'driver_change_password_repository.dart';
 import 'driver_login_controller.dart';
 
-/// Tras reset de soporte: el conductor entra con la temporal y crea la suya.
 class DriverChangePasswordScreen extends ConsumerStatefulWidget {
   const DriverChangePasswordScreen({super.key});
 

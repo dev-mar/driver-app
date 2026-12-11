@@ -56,8 +56,7 @@ class DriverResilienceTelemetryService {
           headers: <String, String>{'Authorization': 'Bearer $token'},
         ),
       );
-    } catch (_) {
-      // Telemetría best-effort.
+    } catch (_) { // ignore: empty_catches
     }
   }
 }

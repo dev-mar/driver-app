@@ -4142,17 +4142,41 @@ abstract class AppLocalizations {
   /// **'Enter the details as on the plate. Then you will upload four photos of the vehicle.'**
   String get driverRegIntroVehicle;
 
+  /// No description provided for @driverRegIntroVehicleMoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the motorcycle details as on the plate. Then you will upload four photos. This is not a car.'**
+  String get driverRegIntroVehicleMoto;
+
   /// No description provided for @driverRegSectionVehicleData.
   ///
   /// In en, this message translates to:
   /// **'Vehicle data'**
   String get driverRegSectionVehicleData;
 
+  /// No description provided for @driverRegSectionVehicleDataMoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Motorcycle data'**
+  String get driverRegSectionVehicleDataMoto;
+
   /// Section title: classification from GET /api/v2/vehicles/catalog.
   ///
   /// In en, this message translates to:
   /// **'Vehicle classification'**
   String get driverRegSectionVehicleClassification;
+
+  /// No description provided for @driverRegSectionVehicleClassificationMoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Motorcycle classification'**
+  String get driverRegSectionVehicleClassificationMoto;
+
+  /// No description provided for @driverRegMotoIdentityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This unit is a motorcycle: two wheels, one passenger and the Moto service. It is not registered as a car.'**
+  String get driverRegMotoIdentityNote;
 
   /// Vehicle type dropdown label (fleet.vehicle_types).
   ///
@@ -4442,6 +4466,12 @@ abstract class AppLocalizations {
   /// **'Ex. Toyota'**
   String get driverRegHintBrandExample;
 
+  /// No description provided for @driverRegHintBrandExampleMoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Ex. Yamaha'**
+  String get driverRegHintBrandExampleMoto;
+
   /// No description provided for @driverRegFieldModel.
   ///
   /// In en, this message translates to:
@@ -4453,6 +4483,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ex. Corolla'**
   String get driverRegHintModelExample;
+
+  /// No description provided for @driverRegHintModelExampleMoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Ex. NMAX'**
+  String get driverRegHintModelExampleMoto;
 
   /// No description provided for @driverRegFieldYear.
   ///
@@ -4502,6 +4538,30 @@ abstract class AppLocalizations {
   /// **'Ex. ABC1231'**
   String get driverRegHintPlateExample;
 
+  /// No description provided for @driverRegHintPlateExampleMoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Ex. ABC12'**
+  String get driverRegHintPlateExampleMoto;
+
+  /// No description provided for @driverRegHintPlateExampleCoCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Ex. ABC123'**
+  String get driverRegHintPlateExampleCoCar;
+
+  /// No description provided for @driverRegValidationPlateMotoCo.
+  ///
+  /// In en, this message translates to:
+  /// **'A motorcycle plate in Colombia is three letters and two numbers.'**
+  String get driverRegValidationPlateMotoCo;
+
+  /// No description provided for @driverRegValidationPlateCarCo.
+  ///
+  /// In en, this message translates to:
+  /// **'A car plate in Colombia is three letters and three numbers.'**
+  String get driverRegValidationPlateCarCo;
+
   /// No description provided for @driverRegHelperUppercaseSaved.
   ///
   /// In en, this message translates to:
@@ -4525,6 +4585,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'As shown in vehicle card or document'**
   String get driverRegHelperVehicleDocumentReference;
+
+  /// No description provided for @driverRegHelperVehicleDocumentReferenceMoto.
+  ///
+  /// In en, this message translates to:
+  /// **'As shown on the motorcycle card'**
+  String get driverRegHelperVehicleDocumentReferenceMoto;
 
   /// No description provided for @driverRegSectionInsuranceOwnership.
   ///
@@ -4568,11 +4634,23 @@ abstract class AppLocalizations {
   /// **'One photo for each side of the car: front, rear, left side and right side. Good lighting and full vehicle in frame.'**
   String get driverRegIntroVehiclePhotos;
 
+  /// No description provided for @driverRegIntroVehiclePhotosMoto.
+  ///
+  /// In en, this message translates to:
+  /// **'One photo for each side of the motorcycle: front, rear, left side and right side. Good lighting and the full motorcycle in frame.'**
+  String get driverRegIntroVehiclePhotosMoto;
+
   /// No description provided for @driverRegSectionVehicleViews.
   ///
   /// In en, this message translates to:
   /// **'Vehicle views'**
   String get driverRegSectionVehicleViews;
+
+  /// No description provided for @driverRegSectionVehicleViewsMoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Motorcycle views'**
+  String get driverRegSectionVehicleViewsMoto;
 
   /// No description provided for @driverRegSubtitleVehicleViews.
   ///

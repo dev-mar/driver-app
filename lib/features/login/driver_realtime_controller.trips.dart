@@ -23,8 +23,6 @@ mixin _DriverRealtimeTripsMixin on StateNotifier<DriverRealtimeState> {
     return true;
   }
 
-  /// Una sola solicitud visible por pasajero. La más nueva gana.
-  /// Una oferta de un viaje ya cerrado no vuelve a entrar.
   bool ingestPendingOffer(DriverTripOffer offer) {
     final tripId = offer.tripId.trim();
     if (tripId.isEmpty || state.activeTrip != null) return false;
@@ -159,7 +157,6 @@ mixin _DriverRealtimeTripsMixin on StateNotifier<DriverRealtimeState> {
     return DateTime.now().millisecondsSinceEpoch <= untilMs;
   }
 
-  /// Aviso «Ya salgo»: WS o FCM. Pinta la franja aunque la card esté colapsada.
   void applyPassengerEnRouteNotice({
     required String tripId,
     DateTime? sentAt,
@@ -384,8 +381,6 @@ mixin _DriverRealtimeTripsMixin on StateNotifier<DriverRealtimeState> {
     );
   }
 
-  /// El pasajero (u otro actor) cerró el viaje mientras el socket no estaba.
-  /// Quita la carrera local, no abre calificación y deja aviso en home.
   bool applyRemoteTripCancelled(String tripId) {
     final id = tripId.trim();
     if (id.isEmpty) return false;
@@ -428,8 +423,6 @@ mixin _DriverRealtimeTripsMixin on StateNotifier<DriverRealtimeState> {
     return true;
   }
 
-  /// `connection:ack` sin viaje activo: el servidor ya no tiene la carrera
-  /// (típico: el pasajero canceló con la app en Google Maps).
   void releaseLocalTripIfServerHasNone() {
     final pending = state.tripPendingRating;
     if (pending != null && _shouldIgnoreRestoreTrip(pending.tripId)) {
@@ -468,7 +461,6 @@ mixin _DriverRealtimeTripsMixin on StateNotifier<DriverRealtimeState> {
     }
   }
 
-  /// Misma transición local que `trip:accepted` por socket. La usa también el HTTP.
   void applyLocalTripAccepted(Map<String, dynamic> data) {
     _rt._cancelAcceptWatchdog();
     final tripId = data['tripId']?.toString();

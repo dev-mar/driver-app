@@ -1,6 +1,3 @@
-# Libera locks Gradle (proyecto + caché global en %USERPROFILE%\.gradle) antes de flutter build apk.
-# Uso: .\scripts\prepare-android-build.ps1
-
 $ErrorActionPreference = "Stop"
 $androidDir = Join-Path $PSScriptRoot "..\android" | Resolve-Path
 $projectLock = Join-Path $androidDir ".gradle\8.14\executionHistory\executionHistory.lock"

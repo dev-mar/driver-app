@@ -5,10 +5,6 @@ import '../../../core/theme/app_foundation.dart';
 import '../../../core/utils/money_formatter.dart';
 import '../../../gen_l10n/app_localizations.dart';
 
-/// Desglose pasajero / TEXIAPP en oferta y viaje activo.
-///
-/// TEXIAPP cubre va a propósito más grande: el conductor debe ver de un
-/// vistazo que la empresa cubre parte del viaje.
 class DriverTripPromoBreakdown extends StatelessWidget {
   const DriverTripPromoBreakdown({
     super.key,
@@ -25,9 +21,6 @@ class DriverTripPromoBreakdown extends StatelessWidget {
   final double? cashDuePassenger;
   final double? companyGuaranteeToDriver;
 
-  /// Precio que ve el conductor. Si es mayor que la tarifa con la que se
-  /// calculó el beneficio, el pasajero paga la diferencia y TEXIAPP sigue
-  /// cubriendo el mismo abono.
   final double? tripFare;
   final String? currencyCode;
   final bool isReferralSupport;

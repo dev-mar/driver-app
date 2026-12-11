@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_foundation.dart';
 
-/// Avatar circular con borde y [AppShadows.circularAvatarAmbient].
-/// Unifica mini perfil (home) y foto del conductor (perfil).
 class TexiCircularAvatar extends StatelessWidget {
   const TexiCircularAvatar({
     super.key,
@@ -16,7 +14,6 @@ class TexiCircularAvatar extends StatelessWidget {
     this.borderWidth = 1.0,
   });
 
-  /// Marco doble (anillo exterior + reborde interior) para foto redonda.
   factory TexiCircularAvatar.profileRing({
     Key? key,
     required double innerDiameter,

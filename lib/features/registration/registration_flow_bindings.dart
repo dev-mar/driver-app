@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'driver_registration_models.dart';
 
-/// Estado de formulario del flujo de registro (controllers, imágenes, keys).
 class RegistrationFlowBindings {
   final formPersonal = GlobalKey<FormState>();
   final formId = GlobalKey<FormState>();

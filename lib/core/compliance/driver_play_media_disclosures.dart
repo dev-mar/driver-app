@@ -3,7 +3,6 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../gen_l10n/app_localizations.dart';
 
-/// Divulgación Play antes de abrir cámara o galería (registro KYC).
 Future<bool> driverEnsureMediaDisclosureBeforePick(
   BuildContext context,
   AppLocalizations l10n, {

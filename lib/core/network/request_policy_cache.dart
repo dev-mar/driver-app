@@ -5,7 +5,6 @@ class _CacheEntry<T> {
   final DateTime expiresAt;
 }
 
-/// Cache en memoria con deduplicación para consultas no realtime.
 class RequestPolicyCache<T> {
   RequestPolicyCache({required this.defaultTtl});
 

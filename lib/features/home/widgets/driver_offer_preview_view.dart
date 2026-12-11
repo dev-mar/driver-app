@@ -12,10 +12,6 @@ import 'driver_trip_extras_icons.dart';
 import 'driver_trip_payment_chip.dart';
 import 'driver_trip_promo_breakdown.dart';
 
-/// Previsualización de una solicitud pendiente.
-///
-/// No llama a accept/reject por sí sola: [onAccept] es el único camino al
-/// viaje activo. [onBack] solo cierra esta vista.
 class DriverOfferPreviewView extends StatelessWidget {
   const DriverOfferPreviewView({
     super.key,

@@ -16,7 +16,6 @@ import '../session/driver_operational_profile.dart';
 import 'driver_realtime_controller.dart';
 import 'driver_trip_offer.dart';
 
-/// Orquestador del home conductor: wiring entre realtime, mapa y lista de ofertas.
 class DriverHomeScreen extends ConsumerStatefulWidget {
   const DriverHomeScreen({super.key});
 

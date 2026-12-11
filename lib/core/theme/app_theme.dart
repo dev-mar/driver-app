@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'app_colors.dart';
 import 'app_foundation.dart';
 
-/// Tema oscuro unificado para la app de conductor.
 class AppTheme {
   AppTheme._();
 

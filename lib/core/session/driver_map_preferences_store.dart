@@ -45,7 +45,7 @@ class DriverMapPreferencesStore {
     if (includeGlobal) namespaces.add(_globalNamespace);
 
     for (final base in _baseKeys) {
-      // Limpia keys legacy sin namespace (versiones anteriores).
+
       await prefs.remove(base);
       for (final ns in namespaces) {
         await prefs.remove(keyFor(base, ns));

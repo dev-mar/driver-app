@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
 
-/// Tokens base para mantener consistencia visual en toda la app.
 abstract final class AppFoundation {
   AppFoundation._();
 
@@ -30,8 +29,6 @@ abstract final class AppShadows {
     ),
   ];
 
-  /// Resplandor primario muy suave + penumbra difusa para avatares circulares
-  /// (mini perfil en home, foto del conductor en perfil).
   static List<BoxShadow> get circularAvatarAmbient => [
         BoxShadow(
           color: AppColors.primary.withValues(alpha: 0.045),

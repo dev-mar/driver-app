@@ -1,4 +1,3 @@
-// GENERATED — editar con cuidado; regenerar: node tool/extract_registration_steps.mjs
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -58,7 +57,11 @@ class RegistrationStepVehicle extends ConsumerWidget {
                 : Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                RegistrationStepIntroBanner(message: l10n.driverRegIntroVehicle),
+                RegistrationStepIntroBanner(
+                  message: flow.catalogTransportMode == 'motorcycle'
+                      ? l10n.driverRegIntroVehicleMoto
+                      : l10n.driverRegIntroVehicle,
+                ),
                 const SizedBox(height: 14),
                 DriverVehicleCatalogSection(
                   l10n: l10n,
@@ -108,15 +111,21 @@ class RegistrationStepVehicle extends ConsumerWidget {
                 if (!integratedCatalog) ...[
                   const SizedBox(height: 14),
                   RegistrationSectionCard(
-                    title: l10n.driverRegSectionVehicleData,
-                    icon: Icons.directions_car_filled_rounded,
+                    title: flow.catalogTransportMode == 'motorcycle'
+                        ? l10n.driverRegSectionVehicleDataMoto
+                        : l10n.driverRegSectionVehicleData,
+                    icon: flow.catalogTransportMode == 'motorcycle'
+                        ? Icons.two_wheeler
+                        : Icons.directions_car_filled_rounded,
                     children: [
                       if (flow.catalogVehicleModelId == null) ...[
                         TextFormField(
                           controller: bindings.vehicleBrandCtrl,
                           decoration: InputDecoration(
                             labelText: l10n.driverRegFieldBrand,
-                            hintText: l10n.driverRegHintBrandExample,
+                            hintText: flow.catalogTransportMode == 'motorcycle'
+                                ? l10n.driverRegHintBrandExampleMoto
+                                : l10n.driverRegHintBrandExample,
                             counterText: '',
                           ),
                           maxLength: kDriverVehicleBrandMaxLength,
@@ -130,7 +139,9 @@ class RegistrationStepVehicle extends ConsumerWidget {
                         controller: bindings.vehicleModelCtrl,
                         decoration: InputDecoration(
                           labelText: l10n.driverRegFieldModel,
-                          hintText: l10n.driverRegHintModelExample,
+                          hintText: flow.catalogTransportMode == 'motorcycle'
+                              ? l10n.driverRegHintModelExampleMoto
+                              : l10n.driverRegHintModelExample,
                           counterText: '',
                         ),
                         maxLength: kDriverVehicleModelMaxLength,
@@ -229,7 +240,9 @@ class RegistrationStepVehicle extends ConsumerWidget {
                   subtitle: l10n.driverRegSubtitlePlateUppercase,
                   children: [
                     RegistrationSoftInfoRow(
-                      text: l10n.driverRegHelperVehicleDocumentReference,
+                      text: flow.catalogTransportMode == 'motorcycle'
+                          ? l10n.driverRegHelperVehicleDocumentReferenceMoto
+                          : l10n.driverRegHelperVehicleDocumentReference,
                     ),
                     const SizedBox(height: AppFoundation.spacingMd),
                     TextFormField(
@@ -239,16 +252,24 @@ class RegistrationStepVehicle extends ConsumerWidget {
                       inputFormatters: driverPlateInputFormatters(),
                       decoration: InputDecoration(
                         labelText: l10n.driverRegFieldPlate,
-                        hintText: l10n.driverRegHintPlateExample,
+                        hintText: flow.catalogTransportMode == 'motorcycle'
+                            ? l10n.driverRegHintPlateExampleMoto
+                            : ((flow.selectedCountry?.isoCode ?? '').toUpperCase() == 'CO'
+                                ? l10n.driverRegHintPlateExampleCoCar
+                                : l10n.driverRegHintPlateExample),
                         helperText: l10n.driverRegHelperUppercaseSaved,
                         counterText: '',
                       ),
-                      validator: (v) =>
-                          v == null || v.trim().isEmpty ? l10n.driverRegValidationRequired : null,
+                      validator: (v) => validateDriverPlateForRegistration(
+                        value: v,
+                        motorcycle: flow.catalogTransportMode == 'motorcycle',
+                        countryIso: flow.selectedCountry?.isoCode,
+                        l10n: l10n,
+                      ),
                     ),
                   ],
                 ),
-                // Póliza y título: no se piden en app; submitVehicle envía '—'.
+
               ],
             ),
           ),
@@ -307,9 +328,12 @@ class RegistrationStepVehicle extends ConsumerWidget {
         (label: l10n.driverRegFieldServiceTypes, value: serviceBits.join(' · ')),
     ];
 
+    final motorcycle = flow.catalogTransportMode == 'motorcycle';
     return RegistrationSectionCard(
-      title: l10n.driverRegSectionVehicleData,
-      icon: Icons.directions_car_filled_rounded,
+      title: motorcycle
+          ? l10n.driverRegSectionVehicleDataMoto
+          : l10n.driverRegSectionVehicleData,
+      icon: motorcycle ? Icons.two_wheeler : Icons.directions_car_filled_rounded,
       children: [
         for (var i = 0; i < rows.length; i++) ...[
           if (i > 0)

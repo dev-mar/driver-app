@@ -1,4 +1,3 @@
-/// Política de edición para bloques de «Carga y verificaciones» (perfil conductor).
 enum ProfileChecklistEditPolicy {
   editable,
   readOnly,
@@ -20,7 +19,6 @@ enum ProfileChecklistEditPolicy {
   bool get allowsSave => this == ProfileChecklistEditPolicy.editable;
   bool get isReadOnlyView => this != ProfileChecklistEditPolicy.editable;
 
-  /// Fotos de CI / licencia / vehículo: editables hasta que el bloque esté verificado.
   bool get allowsPhotoEdit => this != ProfileChecklistEditPolicy.locked;
 }
 

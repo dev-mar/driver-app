@@ -8,7 +8,6 @@ import 'package:geolocator/geolocator.dart';
 import '../../gen_l10n/app_localizations.dart';
 import '../notifications/driver_notification_service.dart';
 
-/// Divulgaciones prominentes antes de solicitar permisos sensibles (Google Play).
 Future<bool> driverEnsurePlayDisclosuresBeforeOnline(
   BuildContext context,
   AppLocalizations l10n,
@@ -83,7 +82,6 @@ Future<bool> _ensureNotificationDisclosure(
     );
   }
 
-  // Divulgación cumplida; si el usuario deniega en el diálogo del SO, setOnline mostrará el error.
   return true;
 }
 

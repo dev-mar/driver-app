@@ -8,7 +8,6 @@ import 'driver_active_trip_card.dart';
 import 'driver_active_trip_status_helpers.dart';
 import 'driver_pickup_wait.dart';
 
-/// Panel inferior retraíble: colapsado muestra barra con estado y precio; expandido muestra detalle del viaje.
 class DriverRetractableTripCard extends StatelessWidget {
   final DriverActiveTrip trip;
   final bool expanded;
@@ -50,8 +49,6 @@ class DriverRetractableTripCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     final accent = driverActiveTripStatusAccentColor(trip.status);
 
-    // Un solo árbol con Column + AnimatedSize evita clipping/erratas de altura
-    // al alternar expandido/colapsado (antes solo quedaban visibles los botones inferiores).
     return AnimatedSize(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeInOut,

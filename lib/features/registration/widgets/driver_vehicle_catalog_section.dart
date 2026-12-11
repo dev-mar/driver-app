@@ -12,7 +12,6 @@ import 'registration_section_card.dart';
 import 'registration_soft_info_row.dart';
 import 'vehicle_catalog_custom_sheet.dart';
 
-/// Resuelve el nombre mostrado de un `service_type` del catálogo (fallback localizado).
 String vehicleCatalogServiceTypeLabel(
   VehicleCatalog catalog,
   int serviceTypeId,
@@ -26,7 +25,6 @@ String vehicleCatalogServiceTypeLabel(
   return '${l10n.driverRegServiceTypeFallbackPrefix}$serviceTypeId';
 }
 
-/// Sección de UI para clasificación de vehículo según [GET /api/v2/vehicles/catalog].
 class DriverVehicleCatalogSection extends StatelessWidget {
   const DriverVehicleCatalogSection({
     super.key,
@@ -99,7 +97,6 @@ class DriverVehicleCatalogSection extends StatelessWidget {
   })? onResolvedCustomVehicleSpec;
   final String? existingYearText;
 
-  /// Tras marca/modelo del catálogo: año, color, o campos manuales si aplica.
   final List<Widget> afterCatalogBrandModelFields;
 
   @override
@@ -114,6 +111,7 @@ class DriverVehicleCatalogSection extends StatelessWidget {
         : const <int>[];
 
     final mode = (catalogTransportMode ?? 'road_vehicle').toLowerCase();
+    final motorcycle = mode == 'motorcycle';
     final showExtended = showTechnicalCatalogs &&
         cat != null &&
         !loading &&
@@ -122,7 +120,9 @@ class DriverVehicleCatalogSection extends StatelessWidget {
     final fallbackSource = (cat?.catalogExtensionsSource ?? '').toLowerCase() == 'fallback';
 
     return RegistrationSectionCard(
-      title: l10n.driverRegSectionVehicleClassification,
+      title: motorcycle
+          ? l10n.driverRegSectionVehicleClassificationMoto
+          : l10n.driverRegSectionVehicleClassification,
       icon: Icons.category_outlined,
       children: [
         if (fallbackSource && cat != null && !loading && errorMessage == null) ...[
@@ -252,6 +252,10 @@ class DriverVehicleCatalogSection extends StatelessWidget {
                 onSetCatalogTransportMode(s.first);
               },
             ),
+            if (motorcycle) ...[
+              const SizedBox(height: 10),
+              RegistrationSoftInfoRow(text: l10n.driverRegMotoIdentityNote),
+            ],
             const SizedBox(height: 12),
             if (categoriesForType.isEmpty)
               RegistrationSoftInfoRow(text: l10n.driverRegVehicleTypeNoCategories)

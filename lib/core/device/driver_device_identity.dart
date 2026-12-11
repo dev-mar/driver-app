@@ -2,7 +2,6 @@ import 'dart:math';
 
 import '../storage/driver_secure_storage.dart';
 
-/// UUID estable por instalación (Keystore/Keychain). No usar IMEI/MAC.
 class DriverDeviceIdentity {
   DriverDeviceIdentity._();
 

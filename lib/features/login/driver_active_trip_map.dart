@@ -16,8 +16,6 @@ import '../home/widgets/driver_active_trip_nav_buttons.dart';
 import 'driver_trip_marker.dart';
 import 'driver_realtime_controller.dart';
 
-/// Vista tipo InDriver/Lyft: mapa a pantalla completa con conductor, origen, destino y ruta.
-/// Se muestra cuando hay [activeTrip]; el [bottomCard] es la tarjeta de acciones.
 class DriverActiveTripMapView extends StatefulWidget {
   const DriverActiveTripMapView({
     super.key,
@@ -74,7 +72,6 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
   BitmapDescriptor? _signalReferenceIcon;
   BitmapDescriptor? _landmarkReferenceIcon;
 
-  /// Alineado con el mapa nocturno del pasajero durante el viaje.
   static const String _nightMapStyle = '''
 [
   { "elementType": "geometry", "stylers": [{ "color": "#111111" }] },
@@ -125,8 +122,6 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
     return null;
   }
 
-  /// GPS del stream del realtime puede ir unos instantes detrás del punto azul del mapa;
-  /// para Directions usamos semilla del dispositivo como respaldo y no dejamos de dibujar la polyline.
   LatLng? get _effectiveDriverForRouting => _driverLatLng ?? _deviceSeedLatLng;
 
   @override
@@ -151,7 +146,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
     } else if (oldWidget.driverBearing != widget.driverBearing &&
         _mapReady &&
         _mapController != null) {
-      // Solo rotación/ubicación fina: no recalcular rutas, solo reajuste suave ocasional.
+
       _fitBounds(smoothOnly: true);
     }
   }
@@ -162,8 +157,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
     _bootstrapMapPreferences();
     _loadTripMarkerIcons();
     _resolveDeviceSeedLocation();
-    // El punto azul del mapa no expone coordenadas al widget; sin esto a veces no hay
-    // ancla para Directions hasta que el padre inyecte driverLat/Lng.
+
     _routingPositionSub =
         Geolocator.getPositionStream(
           locationSettings: const LocationSettings(
@@ -208,7 +202,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
     if (oldLat == null || oldLng == null || newLat == null || newLng == null) {
       return oldLat != newLat || oldLng != newLng;
     }
-    const minDelta = 0.00027; // ~30m
+    const minDelta = 0.00027;
     final dLat = (newLat - oldLat).abs();
     final dLng = (newLng - oldLng).abs();
     return dLat > minDelta || dLng > minDelta;
@@ -235,7 +229,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
       if (!mounted) return;
       setState(() {
         _lightweightMapMode = true;
-        // Temporalmente oculto por versión: indicadores no visibles y desactivados.
+
         _showTollReferences = false;
         _showSignalReferences = false;
         final confidence =
@@ -244,8 +238,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
         _referenceConfidenceThreshold = _normalizeConfidence(confidence);
         _followNavigationCamera = true;
       });
-    } catch (_) {
-      // Si falla storage local, mantenemos defaults en memoria.
+    } catch (_) { // ignore: empty_catches
     }
   }
 
@@ -269,8 +262,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
         _prefsKey(_prefReferenceConfidence),
         _referenceConfidenceThreshold,
       );
-    } catch (_) {
-      // Persistencia best-effort: no bloquea UX de navegación.
+    } catch (_) { // ignore: empty_catches
     }
   }
 
@@ -334,8 +326,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
           ),
         );
       }
-    } catch (_) {
-      // Si falla GPS inicial, mantenemos fallback existente sin romper el mapa.
+    } catch (_) { // ignore: empty_catches
     }
   }
 
@@ -460,7 +451,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
     final isEnRouteToDestination = st == 'started' || st == 'in_trip';
 
     if (isPrePickup) {
-      // Fase recogida: solo conductor → origen del pasajero (no dibujar pickup→dest).
+
       if (pickup != null && driver != null) {
         final toPickupSnapshot = await _safeRouteSnapshot(
           originLat: driver.latitude,
@@ -488,7 +479,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
       }
       pickupToDest = null;
     } else if (isEnRouteToDestination) {
-      // Viaje iniciado: solo posición actual → destino (sustituye el trazo hacia el origen).
+
       toPickup = null;
       if (dest != null && driver != null) {
         final toDestSnapshot = await _safeRouteSnapshot(
@@ -522,7 +513,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
         );
       }
     } else {
-      // Otros estados: sin polilíneas de navegación (p. ej. transición o mapa ya oculto).
+
       toPickup = null;
       pickupToDest = null;
       _routeDebug('fetch:no navigation polylines for status=$status');
@@ -552,7 +543,6 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
     final pickup = _pickupLatLng;
     final dest = _destinationLatLng;
 
-    // Modo navegación pro: prioriza conductor + objetivo inmediato.
     if ((status == 'accepted' || status == 'arrived') &&
         driver != null &&
         pickup != null) {
@@ -646,7 +636,7 @@ class _DriverActiveTripMapViewState extends State<DriverActiveTripMapView> {
 
     final latSpan = (maxLat - minLat).abs();
     final lngSpan = (maxLng - minLng).abs();
-    // Si ambos puntos están muy cerca, evita zoom extremo.
+
     if (latSpan < 0.00035 && lngSpan < 0.00035) {
       controller.animateCamera(
         CameraUpdate.newCameraPosition(

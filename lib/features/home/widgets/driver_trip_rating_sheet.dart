@@ -8,7 +8,6 @@ import '../../../core/theme/app_motion.dart';
 import '../../../gen_l10n/app_localizations.dart';
 import '../../login/driver_realtime_state.dart';
 
-/// Contenido del sheet de calificación (premium): pasajero + estrellas.
 class DriverTripRatingSheet extends StatefulWidget {
   final void Function(int stars, List<String> feedbackCodes) onSubmitted;
   final VoidCallback onSkipped;

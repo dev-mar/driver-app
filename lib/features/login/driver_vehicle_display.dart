@@ -1,11 +1,9 @@
-/// Etiquetas de vehículo visibles al conductor (ignora placeholders «—» del backend v2).
 String? normalizeDriverVehicleLabel(String? raw) {
   final s = raw?.trim();
   if (s == null || s.isEmpty || s == '—' || s == '-') return null;
   return s;
 }
 
-/// Marca / modelo / placa por separado para el mini perfil del home.
 class DriverVehicleParts {
   const DriverVehicleParts({this.brand, this.model, this.plate});
 
@@ -19,7 +17,6 @@ class DriverVehicleParts {
       (plate != null && plate!.isNotEmpty);
 }
 
-/// Recorta el modelo a [maxChars] y añade `...` si es más largo.
 String truncateDriverVehicleModel(String? raw, {int maxChars = 10}) {
   final s = raw?.trim() ?? '';
   if (s.isEmpty) return '';
@@ -92,7 +89,6 @@ bool _looksLikePlate(String raw) {
   return compact.length <= 8 && RegExp(r'^[A-Za-z0-9]+$').hasMatch(compact);
 }
 
-/// Texto tipo «Toyota Corolla · ABC-123» desde `connection:ack.profile.vehicle`.
 String? buildDriverVehicleLabelFromAckMap(Map<String, dynamic> vehicle) {
   final parts = buildDriverVehiclePartsFromAckMap(vehicle);
   if (parts == null) return null;
@@ -107,7 +103,6 @@ String? buildDriverVehicleLabelFromAckMap(Map<String, dynamic> vehicle) {
   return parts.plate;
 }
 
-/// Fallback desde `connection:ack.profile.fleetVehicles[0]`.
 String? buildDriverVehicleLabelFromFleetList(dynamic fleetRaw) {
   if (fleetRaw is! List || fleetRaw.isEmpty) return null;
   final first = fleetRaw.first;

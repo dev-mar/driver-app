@@ -8,8 +8,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import '../../gen_l10n/app_localizations.dart';
 import 'driver_fcm_navigation.dart';
 
-/// Notificaciones locales del conductor: FCM en foreground / data-only en background
-/// (ofertas las envía el backend por FCM; ver `sendDriverTripOffer`).
 class DriverNotificationService {
   DriverNotificationService._();
   static final DriverNotificationService instance =
@@ -24,9 +22,9 @@ class DriverNotificationService {
   final FlutterLocalNotificationsPlugin _plugin =
       FlutterLocalNotificationsPlugin();
   bool _initialized = false;
-  static const int _quietHoursStart = 22; // 22:00
-  static const int _quietHoursEnd = 7; // 07:00
-  static const String _chatVibrationLevel = 'medium'; // low | medium | high
+  static const int _quietHoursStart = 22;
+  static const int _quietHoursEnd = 7;
+  static const String _chatVibrationLevel = 'medium';
 
   AppLocalizations _l10nForCurrentLocale() {
     final raw = WidgetsBinding.instance.platformDispatcher.locale;
@@ -37,7 +35,6 @@ class DriverNotificationService {
     return lookupAppLocalizations(loc);
   }
 
-  /// Llamar desde main() al arrancar la app.
   Future<void> initialize() async {
     if (_initialized) return;
     const android = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -71,7 +68,6 @@ class DriverNotificationService {
     debugPrint('[DriverNotification] Inicializado.');
   }
 
-  /// Android 13+: solicitar tras divulgación in-app (Google Play).
   Future<void> requestAndroidPostNotificationsPermission() async {
     if (!Platform.isAndroid) return;
     try {
@@ -80,8 +76,7 @@ class DriverNotificationService {
             AndroidFlutterLocalNotificationsPlugin
           >();
       await androidPlugin?.requestNotificationsPermission();
-    } catch (_) {
-      // Permiso ya concedido o no disponible en esta versión.
+    } catch (_) { // ignore: empty_catches
     }
   }
 

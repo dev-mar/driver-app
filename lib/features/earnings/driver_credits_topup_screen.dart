@@ -12,7 +12,6 @@ import 'driver_credits_topup_repository.dart';
 import 'driver_topup_qr_export.dart';
 import 'driver_topup_receipt_picker.dart';
 
-/// Pantalla independiente de recargas: paquetes QR, comprobante e historial.
 class DriverCreditsTopupScreen extends StatefulWidget {
   const DriverCreditsTopupScreen({super.key});
 

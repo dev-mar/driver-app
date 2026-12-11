@@ -171,8 +171,7 @@ mixin _DriverRealtimeReconnectMixin on StateNotifier<DriverRealtimeState> {
     if (state.activeTrip != null || state.tripPendingRating != null) return;
     if (state.online) {
       _cancelAvailabilityReconnectLoop();
-      // Permisos / patrón / overlay nativo pausan la app: el switch sigue ON
-      // pero el GPS o `available` pueden no haber llegado al matcher.
+
       unawaited(_rt._resyncMatchablePresence());
       return;
     }
@@ -182,9 +181,6 @@ mixin _DriverRealtimeReconnectMixin on StateNotifier<DriverRealtimeState> {
     }
   }
 
-  /// Al volver de Google Maps (o cualquier segundo plano): si el socket murió
-  /// pero la UI sigue “online” o con viaje, pide un `connection:ack` nuevo
-  /// sin tirar el viaje local. El ack decide si el viaje sigue o ya se canceló.
   Future<void> reconcileAfterAppResume() async {
     if (_rt._disposed || _rt._userRequestedOffline) return;
     final hasWork =
@@ -218,8 +214,6 @@ mixin _DriverRealtimeReconnectMixin on StateNotifier<DriverRealtimeState> {
     );
   }
 
-  /// Online esperando solicitudes: 15 min en segundo plano y sigue elegible.
-  /// Con viaje, calificación pendiente u offline no arma esta ventana.
   void onDriverAppBackgrounded() {
     _rt._appInBackground = true;
     if (!_backgroundOfferWindowEligible()) {
@@ -244,7 +238,6 @@ mixin _DriverRealtimeReconnectMixin on StateNotifier<DriverRealtimeState> {
     });
   }
 
-  /// Volver a primer plano reinicia el lapso. No pide pasar a online otra vez.
   void onDriverAppForegrounded() {
     _rt._appInBackground = false;
     _cancelBackgroundOfferWindow();

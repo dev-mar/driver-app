@@ -11,12 +11,15 @@ bool isTwoWheelerVehicleTypeDisplay({String? code, String? label}) {
   final l = (label ?? '').trim().toLowerCase();
   if (l.isEmpty) return false;
   return l.contains('dos ruedas') ||
+      l.contains('motocicleta') ||
+      l.contains('moto taxi') ||
+      l.contains('mototaxi') ||
       l.contains('two wheel') ||
       l.contains('two-wheel') ||
-      l.contains('two_wheel');
+      l.contains('two_wheel') ||
+      l.contains('motorcycle');
 }
 
-/// Etiqueta visible del tipo de vehículo. No cambia códigos ni persistencia.
 String displayVehicleTypeLabel({
   String? code,
   String? fallbackLabel,

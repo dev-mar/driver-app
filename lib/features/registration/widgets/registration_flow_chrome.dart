@@ -23,11 +23,11 @@ class RegistrationBottomBar extends StatelessWidget {
   final bool loading;
   final int step;
   final int lastStepIndex;
-  /// Desde perfil: guardar/cerrar sin navegar entre pasos del asistente.
+
   final bool profileCompletionMode;
-  /// Desde perfil: bloque verificado — solo consulta.
+
   final bool profileReadOnly;
-  /// Desde perfil: el bloque aún no está verificado y se pueden guardar fotos.
+
   final bool profileSavePhotos;
   final VoidCallback onBack;
   final VoidCallback onContinue;
@@ -207,7 +207,6 @@ class RegistrationStepIntroBanner extends StatelessWidget {
   }
 }
 
-/// Estado positivo breve (sin tecnicismos).
 class RegistrationSoftStatusChip extends StatelessWidget {
   const RegistrationSoftStatusChip({
     super.key,
@@ -250,7 +249,6 @@ class RegistrationSoftStatusChip extends StatelessWidget {
   }
 }
 
-/// Encabezado de paso (misma familia visual que las tarjetas de sección).
 class RegistrationStepHeroCard extends StatelessWidget {
   const RegistrationStepHeroCard({
     super.key,
@@ -449,7 +447,6 @@ class RegistrationInfoTileRow extends StatelessWidget {
   }
 }
 
-/// Lado del documento a fotografiar (identidad o licencia).
 enum RegistrationCarnetSlotKind { idFront, idBack, licenseFront, licenseBack }
 
 class RegistrationCarnetUploadTile extends StatefulWidget {
@@ -466,7 +463,7 @@ class RegistrationCarnetUploadTile extends StatefulWidget {
   final RegistrationCarnetSlotKind kind;
   final bool isSet;
   final VoidCallback onTap;
-  /// Captura con `pickImageAsBase64PickerPrefiltered` (menos RAM / modo compatible).
+
   final VoidCallback? onLongPress;
   final String? previewUrl;
   final bool enabled;
@@ -632,7 +629,6 @@ class RegistrationCarnetUploadTileState extends State<RegistrationCarnetUploadTi
   }
 }
 
-/// Miniatura de referencia para el lado del documento.
 class RegistrationMiniCarnetIllustration extends StatelessWidget {
   const RegistrationMiniCarnetIllustration({
     super.key,
@@ -691,7 +687,6 @@ class RegistrationMiniCarnetIllustration extends StatelessWidget {
   }
 }
 
-/// Foto de perfil con vista previa (base64).
 class RegistrationProfilePhotoCircleSlot extends StatefulWidget {
   const RegistrationProfilePhotoCircleSlot({
     super.key,
@@ -958,7 +953,7 @@ class RegistrationCarAngleCard extends StatefulWidget {
   final String hint;
   final IconData icon;
   final bool isDone;
-  /// Miniatura de la foto elegida (mismo base64 que se envía al servidor).
+
   final String? previewBase64;
   final String? previewUrl;
   final bool enabled;

@@ -1,4 +1,3 @@
-// GENERATED — editar con cuidado; regenerar: node tool/extract_registration_steps.mjs
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

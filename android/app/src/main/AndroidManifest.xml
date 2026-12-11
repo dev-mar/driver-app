@@ -2,25 +2,24 @@
     xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <!-- Android 10+ (API 29+): background location while Online / active trip.
-         Play requires in-app disclosure before the system dialog (DriverHomeScreen). -->
+
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.USE_FINGERPRINT" />
-    <!-- Local notifications (trip offers); Android 13+ -->
+
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- KYC: CAMERA for capture; gallery uses system Photo Picker on Android 13+ (no READ_MEDIA_*). -->
+
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" tools:node="remove" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" tools:node="remove" />
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
-    <!-- Guardar QR de recarga en galería (API <= 28). API 29+ usa MediaStore sin permiso de lectura. -->
+
     <uses-permission
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
-    <!-- Foreground service: Online driver (location + active session). Android 14+ -->
+
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
@@ -29,14 +28,14 @@
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
         android:enableOnBackInvokedCallback="true">
-        <!-- Google Maps API Key injected by Gradle (GOOGLE_MAPS_API_KEY) -->
+
         <meta-data
             android:name="com.google.android.geo.API_KEY"
             android:value="${GOOGLE_MAPS_API_KEY}" />
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
             android:value="texi_driver_trip_offers" />
-        <!-- Foreground service notification icon (flutter_foreground_task). -->
+
         <meta-data
             android:name="com.taxitexi.texi_driver_app.service.FG_NOTIFICATION_ICON"
             android:resource="@drawable/ic_stat_texi_driver" />
@@ -58,12 +57,12 @@
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
         </activity>
-        <!-- image_cropper (uCrop): required; without it ActivityNotFoundException. -->
+
         <activity
             android:name="vn.hunghd.flutter.plugins.imagecropper.TexiUCropActivity"
             android:screenOrientation="portrait"
             android:theme="@style/Theme.TexiUcrop" />
-        <!-- flutter_foreground_task: do not rename the class. -->
+
         <service
             android:name="com.pravera.flutter_foreground_task.service.ForegroundService"
             android:exported="false"

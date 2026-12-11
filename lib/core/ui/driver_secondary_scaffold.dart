@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Casco visual de pantallas abiertas desde el menú (no viaje activo).
 class DriverSecondaryScaffold extends StatelessWidget {
   const DriverSecondaryScaffold({
     super.key,

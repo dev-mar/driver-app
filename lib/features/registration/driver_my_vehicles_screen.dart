@@ -14,7 +14,6 @@ import 'driver_registration_controller.dart';
 import 'driver_registration_models.dart';
 import 'driver_registration_repository.dart';
 
-/// Lista resumida de vehículos del conductor (sin imágenes); desde aquí se abre el alta v2.
 class DriverMyVehiclesScreen extends ConsumerStatefulWidget {
   const DriverMyVehiclesScreen({super.key});
 
@@ -27,7 +26,6 @@ class _DriverMyVehiclesScreenState extends ConsumerState<DriverMyVehiclesScreen>
   String? _error;
   bool _loading = true;
 
-  /// Solo unidades propias bloquean el alta (tope 1). Autorizadas no cuentan.
   bool get _hasOwnedVehicle =>
       (_items ?? const []).any((v) => !v.isOperatorAssignment);
 
@@ -271,8 +269,13 @@ class _VehicleSummaryCard extends StatelessWidget {
         .where((s) => s.isNotEmpty)
         .join(' ');
     final yearBit = summary.year != null ? ' · ${summary.year}' : '';
+    final motorcycle = isTwoWheelerVehicleTypeDisplay(
+      code: summary.vehicleTypeCode,
+      label: summary.vehicleTypeLabel,
+    );
     final typeBits = <String?>[
       displayVehicleTypeLabel(
+        code: summary.vehicleTypeCode,
         fallbackLabel: summary.vehicleTypeLabel,
         l10n: l10n,
       ),
@@ -293,6 +296,11 @@ class _VehicleSummaryCard extends StatelessWidget {
           children: [
             Row(
               children: [
+                Icon(
+                  motorcycle ? Icons.two_wheeler : Icons.directions_car_outlined,
+                  color: AppColors.primary,
+                ),
+                const SizedBox(width: 8),
                 Expanded(
                   child: Text(
                     plate,

@@ -1,11 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Acceso serializado a Keystore / preferencias cifradas (Android release).
-///
-/// Varias instancias de [FlutterSecureStorage] en paralelo pueden bloquear o
-/// devolver `BadPaddingException` / `BAD_DECRYPT` al leer. Si el cifrado local
-/// está corrupto (backup de Play Store sin la clave), se resetea el almacén
-/// para no bloquear registro ni login.
 class DriverSecureStorage {
   DriverSecureStorage._();
 
@@ -38,7 +32,7 @@ class DriverSecureStorage {
     _resetting = true;
     try {
       await instance.deleteAll();
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
     _resetting = false;
   }
 

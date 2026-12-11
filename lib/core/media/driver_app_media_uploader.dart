@@ -3,9 +3,6 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
-/// POST presign en API v2 + PUT binario a Azure Blob (URL SAS; JSON liviano en el endpoint final).
-///
-/// Usado en registro (`/driver/media/presign`), galería vehículo (`/vehicles/media/presign`), etc.
 final class DriverAppMediaUploader {
   DriverAppMediaUploader({
     required Dio apiDio,
@@ -48,7 +45,6 @@ final class DriverAppMediaUploader {
     );
   }
 
-  /// Activo v2 (`vehicle_asset_id` = uuid devuelto por `POST /api/v2/vehicles`).
   Future<String?> uploadVehicleImageViaPresign({
     required String bearerToken,
     required String vehicleAssetId,

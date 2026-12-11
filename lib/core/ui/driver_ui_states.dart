@@ -17,7 +17,6 @@ class DriverInlineNotice extends StatelessWidget {
   final DriverInlineNoticeTone tone;
   final IconData? icon;
 
-  // Ámbar/naranja para warnings — distinto del rojo de error.
   static const Color _amber = Color(0xFFFFA726);
 
   Color _bg() {
@@ -134,13 +133,6 @@ class DriverInlineInfo extends StatelessWidget {
   }
 }
 
-/// Widget animado para alertas de gate online en el home.
-///
-/// — Clasifica el tono según [errorCode]: errores técnicos reales → [DriverInlineNoticeTone.error];
-///   restricciones de cuenta/registro/permisos → [DriverInlineNoticeTone.warning];
-///   informativos → [DriverInlineNoticeTone.info].
-/// — Entra con fade + slide suave; sale con fade. El mensaje no parpadea al
-///   reconstruir si no cambia.
 class DriverAnimatedGateNotice extends StatefulWidget {
   const DriverAnimatedGateNotice({
     super.key,
@@ -151,11 +143,9 @@ class DriverAnimatedGateNotice extends StatefulWidget {
   final String message;
   final String? errorCode;
 
-  /// Tono según la naturaleza del error — warning para restricciones de cuenta/
-  /// registro/permisos, error para problemas técnicos, info para reconexión.
   static DriverInlineNoticeTone toneForCode(String? code) {
     switch (code) {
-      // Técnicos / sesión
+
       case 'AUTH':
       case 'DRIVER_ACCOUNT_BLOCKED':
       case 'RBAC_FORBIDDEN':
@@ -166,11 +156,11 @@ class DriverAnimatedGateNotice extends StatefulWidget {
       case 'RBAC_CONFIG':
       case 'UNKNOWN':
         return DriverInlineNoticeTone.error;
-      // Informativos / transitorios
+
       case 'SOCKET_RECONNECTING':
       case 'SOCKET':
         return DriverInlineNoticeTone.info;
-      // Todo lo demás: restricciones de cuenta, registro, permisos → warning
+
       default:
         return DriverInlineNoticeTone.warning;
     }

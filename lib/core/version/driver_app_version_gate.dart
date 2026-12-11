@@ -44,7 +44,6 @@ class _DriverAppVersionPolicy {
   final String storeUrl;
 }
 
-/// Comprueba versión mínima contra backend (fail-open si red falla).
 class DriverAppVersionGate {
   DriverAppVersionGate._();
 
@@ -181,7 +180,6 @@ class DriverAppVersionGate {
     await launchUrl(uri, mode: LaunchMode.externalApplication);
   }
 
-  /// Devuelve `false` si la app debe quedarse bloqueada (update forzado).
   static Future<bool> runStartupCheck(BuildContext context) async {
     final result = await ensureChecked();
     if (!context.mounted) return false;

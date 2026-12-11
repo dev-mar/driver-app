@@ -16,7 +16,6 @@ import 'registration_flow_primary_actions.dart';
 import 'registration_step_actions.dart';
 import 'widgets/registration_flow_scaffold.dart';
 
-/// Flujo completo de registro de conductor (geo + usuario + documentos + vehículo).
 class DriverRegistrationFlowScreen extends ConsumerStatefulWidget {
   const DriverRegistrationFlowScreen({
     super.key,
@@ -28,22 +27,16 @@ class DriverRegistrationFlowScreen extends ConsumerStatefulWidget {
     this.profileSectionUiStatus,
   });
 
-  /// Si es true: sesión ya iniciada; se consulta `GET /api/v2/driver/registration` y se salta a la etapa faltante.
   final bool resumeAfterLogin;
 
-  /// Desde home: alta de un vehículo adicional (pasos vehículo + fotos) con sesión activa.
   final bool addVehicleOnly;
 
-  /// `vehicle_asset_id` existente: solo subir las 4 fotos (p. ej. tras error en paso 2 o listado "Mis vehículos").
   final String? completeVehicleGalleryForAssetId;
 
-  /// Desde [DriverProfile] / menú: abre un paso fijo (0=datos … 5=fotos) con sesión ya autenticada.
   final int? openFromProfileStep;
 
-  /// Alinea país (catálogo geo) al `registration_country_id` del perfil cuando exista.
   final int? profilePreselectedCountryId;
 
-  /// `ui_status` del bloque tocado en perfil (controla solo lectura vs edición).
   final String? profileSectionUiStatus;
 
   @override

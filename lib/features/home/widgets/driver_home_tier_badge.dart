@@ -9,7 +9,6 @@ import '../../club/driver_club_models.dart';
 import '../../club/driver_club_repository.dart';
 import '../../session/driver_operational_profile.dart';
 
-/// Categoría Club para el escudo del home (oficial o derivada de la nota).
 class DriverHomeTierVisual {
   const DriverHomeTierVisual({
     required this.code,
@@ -22,7 +21,6 @@ class DriverHomeTierVisual {
   final String? badgeUrl;
 }
 
-/// Hub Club en segundo plano: si falla, el home usa la nota media.
 final driverHomeClubTierProvider = FutureProvider<DriverClubTier?>((ref) async {
   final canOperate = ref
       .watch(driverOperationalProfileProvider)
@@ -93,7 +91,6 @@ Color _colorForCode(String code) {
   }
 }
 
-/// Escudo de categoría (Start / Essential / Pro / Premium / Elite) en el slot del mini perfil.
 class DriverHomeTierBadge extends StatelessWidget {
   const DriverHomeTierBadge({
     super.key,
@@ -173,7 +170,6 @@ class _FallbackMark extends StatelessWidget {
   }
 }
 
-/// Placa destacada del vehículo en el mini perfil.
 class DriverHomePlateChip extends StatelessWidget {
   const DriverHomePlateChip({super.key, required this.plate});
 

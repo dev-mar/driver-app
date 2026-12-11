@@ -6,8 +6,6 @@ import '../../../core/theme/app_foundation.dart';
 import '../../../gen_l10n/app_localizations.dart';
 import '../../login/driver_trip_offer.dart';
 
-/// Iconos compactos de preferencias y requerimientos en la card.
-/// Tap abre hoja cerrable (arrastre, tap fuera o Cerrar).
 class DriverTripExtrasIcons extends StatelessWidget {
   const DriverTripExtrasIcons({
     super.key,
@@ -203,7 +201,6 @@ Future<void> showDriverTripExtrasSheet({
   );
 }
 
-/// Lista descrita de extras para el detalle del viaje.
 class DriverTripExtrasDescribedList extends StatelessWidget {
   const DriverTripExtrasDescribedList({
     super.key,
@@ -514,7 +511,6 @@ String driverTripSpecialDetail(AppLocalizations l10n, String code) {
   }
 }
 
-/// Compat para llamadas antiguas que solo tenían título.
 String driverTripExtraLabel(AppLocalizations l10n, String code) {
   return driverTripExtraAlert(l10n, code);
 }

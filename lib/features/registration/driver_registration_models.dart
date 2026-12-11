@@ -34,13 +34,11 @@ List<T> _parseCatalogList<T>(
   return out;
 }
 
-/// Valores de `metadata.catalog_categoria` del seed (`build-vehicle-catalog-v2.cjs`).
 const String kVehicleCatalogCategoriaLivianos =
     'Vehículos Livianos / SUVs / Pickups / Lujo';
 const String kVehicleCatalogCategoriaCarga = 'Carga Pesada / Logística';
 const String kVehicleCatalogCategoriaMoto = 'Motocicletas y Trimóviles';
 
-/// Mapea `fleet.vehicle_types.code` → bucket del catálogo jerárquico (tres familias).
 String? catalogCategoriaBucketForVehicleType(VehicleCatalogVehicleType vt) {
   final code = vt.code.toLowerCase().trim();
   if (code == 'two_wheeler' || code == 'motorcycle') {
@@ -60,22 +58,41 @@ class GeoCountry {
     required this.name,
     required this.isoCode,
     required this.phoneCode,
+    this.operating,
+    this.currencyCode,
+    this.placesCountry,
+    this.phoneMinDigits,
+    this.phoneMaxDigits,
+    this.phoneLocalPattern,
   });
 
   final int id;
   final String name;
   final String isoCode;
   final String phoneCode;
+  final bool? operating;
+  final String? currencyCode;
+  final String? placesCountry;
+  final int? phoneMinDigits;
+  final int? phoneMaxDigits;
+  final String? phoneLocalPattern;
 
   static GeoCountry? fromJson(Map<String, dynamic> json) {
     final id = json['id'];
     final name = json['name']?.toString();
     if (id is! int || name == null || name.isEmpty) return null;
+    final rawOperating = json['operating'];
     return GeoCountry(
       id: id,
       name: name,
       isoCode: json['iso_code']?.toString() ?? '',
       phoneCode: json['phone_code']?.toString() ?? '',
+      operating: rawOperating is bool ? rawOperating : null,
+      currencyCode: json['currency_code']?.toString(),
+      placesCountry: json['places_country']?.toString(),
+      phoneMinDigits: json['phone_min_digits'] is int ? json['phone_min_digits'] as int : null,
+      phoneMaxDigits: json['phone_max_digits'] is int ? json['phone_max_digits'] as int : null,
+      phoneLocalPattern: json['phone_local_pattern']?.toString(),
     );
   }
 }
@@ -118,7 +135,6 @@ class GeoDepartment {
   }
 }
 
-/// Categorías de licencia (`document_type` en paso licencia). Origen: `GET /api/v2/geo/license-categories`.
 class DriverLicenseCategory {
   const DriverLicenseCategory({
     required this.id,
@@ -127,7 +143,6 @@ class DriverLicenseCategory {
     this.isForeign = false,
   });
 
-  /// Mismo valor que `document_type` en `POST /api/v2/driver/documents` (paso licencia, ≠ 1).
   final int id;
   final String label;
   final String code;
@@ -145,7 +160,6 @@ class DriverLicenseCategory {
     );
   }
 
-  /// Respaldo si el backend aún no tiene catálogo (Bolivia legacy).
   static const List<DriverLicenseCategory> legacyBoliviaFallback = [
     DriverLicenseCategory(id: 2, label: 'A', code: 'A'),
     DriverLicenseCategory(id: 3, label: 'B', code: 'B'),
@@ -163,7 +177,6 @@ class DriverLicenseCategory {
   int get hashCode => id.hashCode;
 }
 
-/// Ítem de `service_types` en `GET /api/v2/vehicles/catalog` (códigos fleet).
 class VehicleCatalogServiceType {
   const VehicleCatalogServiceType({
     required this.id,
@@ -189,7 +202,6 @@ class VehicleCatalogServiceType {
   }
 }
 
-/// Ítem de `vehicle_types` en el catálogo de vehículo.
 class VehicleCatalogVehicleType {
   const VehicleCatalogVehicleType({
     required this.id,
@@ -216,7 +228,6 @@ class VehicleCatalogVehicleType {
   }
 }
 
-/// Ítem de `vehicle_categories` (incluye `service_type_ids` agregados por el backend).
 class VehicleCatalogCategory {
   const VehicleCatalogCategory({
     required this.id,
@@ -262,7 +273,6 @@ class VehicleCatalogCategory {
   }
 }
 
-/// Segmento de modelo (p. ej. SEDAN, MOTO_STD) con `transport_mode` road_vehicle | motorcycle.
 class CatalogModelSegmentType {
   const CatalogModelSegmentType({
     required this.id,
@@ -393,7 +403,6 @@ class VehicleCatalogCustomProposal {
     this.selectedManufacturerName,
   });
 
-  /// `manufacturer_and_model` | `model_only`
   final String kind;
   final String proposedManufacturerName;
   final String proposedModelName;
@@ -576,7 +585,6 @@ class CatalogUnitConversion {
   }
 }
 
-/// Catálogo de registro de vehículo desde `GET /api/v2/vehicles/catalog`.
 class VehicleCatalog {
   const VehicleCatalog({
     required this.compatibilityMode,
@@ -610,9 +618,6 @@ class VehicleCatalog {
   final List<CatalogMeasurementUnit> measurementUnits;
   final List<CatalogUnitConversion> measurementUnitConversions;
 
-  /// Modelos filtrados por modo de transporte del catálogo extendido.
-  /// Si el backend no envía `segment_transport_mode` (filas legacy), se asume
-  /// `road_vehicle` para no ocultar marcas/modelos en registro de auto.
   List<CatalogVehicleModelEntry> modelsForTransportMode(String mode) {
     final m = mode.toLowerCase();
     return vehicleModels.where((e) {
@@ -663,7 +668,6 @@ class VehicleCatalog {
     return raw == bucket;
   }
 
-  /// Marca/modelo acotados al tipo de vehículo (tres familias del JSON) + `segment_transport_mode`.
   List<CatalogVehicleModelEntry> modelsForRegistrationFilters({
     required int? vehicleTypeId,
     required String transportMode,
@@ -745,7 +749,6 @@ class VehicleCatalog {
     return null;
   }
 
-  /// Código fleet para `enabled_service_codes` en `POST /api/v2/vehicles`.
   String? serviceTypeCodeFor(int serviceTypeId) {
     for (final s in serviceTypes) {
       if (s.id == serviceTypeId) {
@@ -862,7 +865,6 @@ class VehicleCatalog {
     );
   }
 
-  /// Une `?scope=registration` (tipo/categoría/servicios) con `?scope=extensions` (marcas/modelos).
   static VehicleCatalog mergeRegistrationSlices(
     VehicleCatalog core,
     VehicleCatalog ext,
@@ -899,9 +901,6 @@ class VehicleCatalog {
   }
 }
 
-// --- Registro vehículo: ocultar servicio "exclusivo"; solo Estándar / Confort en UI ---
-
-/// Servicios que no se ofrecen en el alta de vehículo (producto solo Estándar + Confort).
 bool registrationExcludedServiceType(VehicleCatalogServiceType s) {
   final c = (s.code ?? '').trim().toLowerCase();
   final n = s.name.trim().toLowerCase();
@@ -910,7 +909,6 @@ bool registrationExcludedServiceType(VehicleCatalogServiceType s) {
   return false;
 }
 
-/// Filtra [service_type_ids] de categoría para chips de registro.
 List<int> filterServiceTypeIdsForVehicleRegistration(
   VehicleCatalog catalog,
   List<int> categoryServiceTypeIds,
@@ -933,9 +931,6 @@ List<int> filterServiceTypeIdsForVehicleRegistration(
   return out;
 }
 
-/// Servicios visibles para una categoría en el alta. Si la categoría no tiene
-/// ninguno tras filtrar exclusivo (p. ej. SUV solo tenía comfort/exclusive),
-/// hereda los de otra categoría del mismo tipo (Sedán / taxi).
 List<int> registrationServiceTypeIdsForCategory(
   VehicleCatalog catalog,
   VehicleCatalogCategory category,
@@ -956,14 +951,12 @@ List<int> registrationServiceTypeIdsForCategory(
   return const [];
 }
 
-/// Lista para modo `compatibility_mode` (dropdown único).
 List<VehicleCatalogServiceType> filterServiceTypesForVehicleRegistrationCompat(
   List<VehicleCatalogServiceType> all,
 ) {
   return all.where((s) => !registrationExcludedServiceType(s)).toList();
 }
 
-/// Valor inicial del dropdown compat: respeta selección si sigue visible; si no, estándar.
 int? registrationDefaultCompatServiceTypeId(
   VehicleCatalog catalog,
   List<VehicleCatalogServiceType> visible,
@@ -991,7 +984,6 @@ int? registrationDefaultCompatServiceTypeId(
   return visible.first.id;
 }
 
-/// Ítem de checklist de registro (misma forma que `registration_checklist` en `me-profile`).
 class DriverRegistrationChecklistItem {
   const DriverRegistrationChecklistItem({
     required this.key,
@@ -1014,7 +1006,6 @@ class DriverRegistrationChecklistItem {
   }
 }
 
-/// Estado de reanudación: `GET /api/v2/driver/registration` (data incluye `schema_version` y campos de flujo del backend).
 class DriverRegistrationStatusDto {
   const DriverRegistrationStatusDto({
     required this.uuid,
@@ -1072,7 +1063,6 @@ class DriverRegistrationStatusDto {
   }
 }
 
-/// Orden de bloques de onboarding alineado al checklist del backend (`missing_registration_keys`).
 const List<String> kDriverRegistrationGapKeyOrder = [
   'personal_info',
   'identity',
@@ -1080,7 +1070,6 @@ const List<String> kDriverRegistrationGapKeyOrder = [
   'vehicle',
 ];
 
-/// Fila de `GET /api/v2/vehicles` (resumen; sin imágenes).
 class DriverVehicleSummary {
   const DriverVehicleSummary({
     required this.vehicleAssetId,
@@ -1093,6 +1082,7 @@ class DriverVehicleSummary {
     this.licensePlate,
     this.registrationCountryName,
     this.vehicleTypeLabel,
+    this.vehicleTypeCode,
     this.vehicleCategoryLabel,
     this.enabledServiceLabels,
     this.createdAt,
@@ -1116,11 +1106,11 @@ class DriverVehicleSummary {
   final String? licensePlate;
   final String? registrationCountryName;
   final String? vehicleTypeLabel;
+  final String? vehicleTypeCode;
   final String? vehicleCategoryLabel;
   final String? enabledServiceLabels;
   final String? createdAt;
 
-  /// Fotos de galería requeridas (`GET /api/v2/vehicles`); 0 si el backend no envía el bloque.
   final int galleryUploadedCount;
   final int galleryRequiredCount;
   final bool galleryComplete;
@@ -1132,8 +1122,6 @@ class DriverVehicleSummary {
 
   bool get isOperatorAssignment => assignmentRole == 'operator';
 
-  /// Hay fila de vehículo propia pero aún faltan las cuatro vistas obligatorias.
-  /// El operador no completa galería de una unidad ajena (el backend exige owner).
   bool get needsGalleryCompletion =>
       !isOperatorAssignment &&
       !galleryComplete &&
@@ -1174,6 +1162,7 @@ class DriverVehicleSummary {
       registrationCountryName:
           json['registration_country_name']?.toString() ?? json['registrationCountryName']?.toString(),
       vehicleTypeLabel: json['vehicle_type_label']?.toString() ?? json['vehicleTypeLabel']?.toString(),
+      vehicleTypeCode: json['vehicle_type_code']?.toString() ?? json['vehicleTypeCode']?.toString(),
       vehicleCategoryLabel:
           json['vehicle_category_label']?.toString() ?? json['vehicleCategoryLabel']?.toString(),
       enabledServiceLabels:
@@ -1193,7 +1182,7 @@ class DriverVehicleSummary {
 }
 
 extension DriverRegistrationStatusProfileRouting on DriverRegistrationStatusDto {
-  /// Clave de checklist asociada a un paso del flujo en la app (0–5).
+
   static String? checklistKeyForFlowStep(int step) {
     switch (step.clamp(0, 5)) {
       case 0:
@@ -1232,10 +1221,6 @@ extension DriverRegistrationStatusProfileRouting on DriverRegistrationStatusDto 
     return keys;
   }
 
-  /// Paso UI (0–5) coherente con [registration_checklist], [missing_registration_keys] y [suggestedClientStep].
-  ///
-  /// Si el usuario eligió una sección ya verificada pero hay huecos antes en la tubería, se dirige al primer gap.
-  /// Para `vehicle`, usa [hasVehicle] y [suggestedClientStep] para distinguir datos (4) vs fotos (5).
   int resolveProfileFlowStep(int requestedStep) {
     final step = requestedStep.clamp(0, 5);
     final missing = _missingKeysSorted();
@@ -1288,7 +1273,6 @@ extension DriverRegistrationStatusProfileRouting on DriverRegistrationStatusDto 
   }
 }
 
-/// Respuesta de `POST …/passenger-upgrade-otp` (canal aditivo).
 class PassengerUpgradeChallenge {
   const PassengerUpgradeChallenge({
     required this.channel,

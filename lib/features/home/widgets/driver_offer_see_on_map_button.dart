@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 
 import '../../../gen_l10n/app_localizations.dart';
 
-/// Botón sin texto: mapa + ruta + pines. El tap abre el detalle.
 class DriverOfferSeeOnMapButton extends StatelessWidget {
   const DriverOfferSeeOnMapButton({
     super.key,

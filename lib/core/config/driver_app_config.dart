@@ -1,6 +1,3 @@
-/// Configuración de la app conductor (mapas, etc.).
-/// Configurar con:
-/// `--dart-define=GOOGLE_MAPS_API_KEY=...`
 class DriverAppConfig {
   DriverAppConfig._();
 

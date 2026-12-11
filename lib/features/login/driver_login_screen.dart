@@ -21,11 +21,13 @@ import '../../gen_l10n/app_localizations.dart';
 import '../session/driver_operational_profile.dart';
 import '../../core/compliance/driver_login_legal_footer.dart';
 import '../settings/widgets/driver_settings_legal_section.dart';
+import '../registration/driver_registration_models.dart';
+import '../registration/driver_registration_repository.dart';
+import '../registration/operating_country.dart';
 import '../registration/registration_flow_helpers.dart';
 import 'driver_login_controller.dart';
 import 'driver_realtime_controller.dart';
 
-/// Pantalla de login para conductores: teléfono (+591) y contraseña.
 class DriverLoginScreen extends ConsumerStatefulWidget {
   const DriverLoginScreen({super.key});
 
@@ -43,6 +45,8 @@ class _DriverLoginScreenState extends ConsumerState<DriverLoginScreen>
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _showValidationErrors = false;
+  List<GeoCountry> _loginCountries = const [];
+  int? _selectedCountryId;
   int _loadingTick = 0;
   Timer? _loadingTimer;
   String? _errorMessage;
@@ -70,6 +74,7 @@ class _DriverLoginScreenState extends ConsumerState<DriverLoginScreen>
       if (!mounted) return;
       _entrance.forward();
       unawaited(DriverAppVersionGate.runStartupCheck(context));
+      unawaited(_loadLoginCountries());
     });
   }
 
@@ -81,6 +86,55 @@ class _DriverLoginScreenState extends ConsumerState<DriverLoginScreen>
     _phoneController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _loadLoginCountries() async {
+    try {
+      final list = await DriverRegistrationRepository().fetchCountries();
+      final open = driverLoginCountries(list);
+      if (!mounted || !driverLoginOffersCountryChoice(open)) return;
+      setState(() {
+        _loginCountries = open;
+        _selectedCountryId = open
+            .firstWhere(
+              countryIsBolivia,
+              orElse: () => open.first,
+            )
+            .id;
+      });
+    } on Object {
+      return;
+    }
+  }
+
+  GeoCountry? get _selectedLoginCountry {
+    for (final country in _loginCountries) {
+      if (country.id == _selectedCountryId) return country;
+    }
+    return null;
+  }
+
+  void _selectLoginCountry(GeoCountry country) {
+    _countryCodeController.text = country.phoneCode.isEmpty
+        ? '+591'
+        : '+${countryDialDigits(country.phoneCode)}';
+    _phoneController.clear();
+    setState(() => _selectedCountryId = country.id);
+  }
+
+  List<TextInputFormatter> _loginPhoneFormatters() {
+    final selected = _selectedLoginCountry;
+    if (selected == null || countryIsBolivia(selected)) {
+      return [
+        FilteringTextInputFormatter.digitsOnly,
+        const BoliviaLocalPhoneInputFormatter(),
+      ];
+    }
+    final rule = phoneRuleForRegistration(selected);
+    return [
+      FilteringTextInputFormatter.digitsOnly,
+      LengthLimitingTextInputFormatter(rule?.maxDigits ?? 15),
+    ];
   }
 
   Future<void> _submit() async {
@@ -435,19 +489,56 @@ class _DriverLoginScreenState extends ConsumerState<DriverLoginScreen>
                                               CrossAxisAlignment.start,
                                           children: [
                                             SizedBox(
-                                              width: 88,
-                                              child: TextFormField(
-                                                controller:
-                                                    _countryCodeController,
-                                                decoration: _fieldDecoration(
-                                                  label: l10n.loginCode,
-                                                  hint: l10n
-                                                      .driverLoginCountryCodeHint,
-                                                ),
-                                                keyboardType:
-                                                    TextInputType.phone,
-                                                readOnly: true,
-                                              ),
+                                              width: driverLoginOffersCountryChoice(
+                                                _loginCountries,
+                                              )
+                                                  ? 148
+                                                  : 88,
+                                              child: driverLoginOffersCountryChoice(
+                                                _loginCountries,
+                                              )
+                                                  ? DropdownButtonFormField<int>(
+                                                      initialValue:
+                                                          _selectedLoginCountry
+                                                              ?.id,
+                                                      decoration: _fieldDecoration(
+                                                        label: l10n.loginCode,
+                                                      ),
+                                                      items: [
+                                                        for (final country
+                                                            in _loginCountries)
+                                                          DropdownMenuItem(
+                                                            value: country.id,
+                                                            child: Text(
+                                                              '+${countryDialDigits(country.phoneCode)}',
+                                                            ),
+                                                          ),
+                                                      ],
+                                                      onChanged: (id) {
+                                                        if (id == null) return;
+                                                        for (final country
+                                                            in _loginCountries) {
+                                                          if (country.id == id) {
+                                                            _selectLoginCountry(
+                                                              country,
+                                                            );
+                                                            return;
+                                                          }
+                                                        }
+                                                      },
+                                                    )
+                                                  : TextFormField(
+                                                      controller:
+                                                          _countryCodeController,
+                                                      decoration: _fieldDecoration(
+                                                        label: l10n.loginCode,
+                                                        hint: l10n
+                                                            .driverLoginCountryCodeHint,
+                                                      ),
+                                                      keyboardType:
+                                                          TextInputType.phone,
+                                                      readOnly: true,
+                                                    ),
                                             ),
                                             const SizedBox(
                                               width: AppFoundation.spacingMd,
@@ -465,11 +556,7 @@ class _DriverLoginScreenState extends ConsumerState<DriverLoginScreen>
                                                 autofillHints: const [
                                                   AutofillHints.telephoneNumber,
                                                 ],
-                                                inputFormatters: [
-                                                  FilteringTextInputFormatter
-                                                      .digitsOnly,
-                                                  const BoliviaLocalPhoneInputFormatter(),
-                                                ],
+                                                inputFormatters: _loginPhoneFormatters(),
                                                 validator: (v) {
                                                   final d = (v ?? '')
                                                       .replaceAll(
@@ -480,8 +567,12 @@ class _DriverLoginScreenState extends ConsumerState<DriverLoginScreen>
                                                     return l10n
                                                         .driverLoginPhoneAndPasswordRequired;
                                                   }
-                                                  if (!isValidBoliviaLocalMobile(
-                                                    d,
+                                                  if (!loginLocalPhoneMatches(
+                                                    raw: d,
+                                                    dialCode:
+                                                        _countryCodeController
+                                                            .text,
+                                                    countries: _loginCountries,
                                                   )) {
                                                     return l10n
                                                         .driverRegValidationBoliviaPhoneInvalid;

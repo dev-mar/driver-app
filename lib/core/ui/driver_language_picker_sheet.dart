@@ -5,7 +5,6 @@ import '../config/locale_provider.dart';
 import '../theme/app_colors.dart';
 import '../../gen_l10n/app_localizations.dart';
 
-/// Selector de idioma (es/en) reutilizable desde Configuración u otros puntos.
 void showDriverLanguagePickerSheet(BuildContext context, WidgetRef ref) {
   final l10n = AppLocalizations.of(context);
   showModalBottomSheet<void>(

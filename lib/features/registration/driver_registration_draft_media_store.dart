@@ -35,7 +35,7 @@ class DriverRegistrationDraftMediaStore {
     if (!await file.exists()) return null;
     final raw = await file.readAsString();
     if (raw.isEmpty) return null;
-    // Validación mínima: debe decodificar.
+
     try {
       base64Decode(raw);
       return raw;

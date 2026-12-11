@@ -36,7 +36,6 @@ import 'widgets/driver_trip_chat_panel.dart';
 import 'widgets/driver_credits_notice_card.dart';
 import 'widgets/driver_trip_rating_sheet.dart';
 
-/// Lifecycle, FCM, wakelock, sheets y navegación externa del home conductor.
 mixin DriverHomeLifecycleMixin<T extends ConsumerStatefulWidget>
     on ConsumerState<T>, WidgetsBindingObserver, SingleTickerProviderStateMixin<T> {
   static const bool verboseUiLogs = false;
@@ -110,7 +109,6 @@ mixin DriverHomeLifecycleMixin<T extends ConsumerStatefulWidget>
     };
   }
 
-  /// Home primero (sesión + me-profile). Si no hay vehículo, abrir el formulario — no el resumen.
   Future<void> maybeOpenVehicleRegistrationForm() async {
     if (vehicleFormAutoOpenAttempted || !mounted) return;
     vehicleFormAutoOpenAttempted = true;

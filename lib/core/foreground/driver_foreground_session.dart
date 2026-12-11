@@ -11,17 +11,12 @@ import '../network/driver_api_client.dart';
 import '../storage/driver_secure_storage.dart';
 import '../theme/app_colors.dart';
 
-/// Foreground service (solo Android) mientras el conductor está **online**:
-/// notificación persistente y prioridad de proceso. Si no hay viaje activo,
-/// el isolate del servicio refresca `last_ping` por HTTP. El socket, el GPS
-/// y el viaje activo siguen en el isolate principal. No sustituye FCM.
 class DriverForegroundSession {
   DriverForegroundSession._();
   static final DriverForegroundSession instance = DriverForegroundSession._();
 
   static const int _serviceId = 87101;
 
-  /// Icono + fondo amarillo Texi (meta-data en AndroidManifest).
   static const NotificationIcon _notificationIcon = NotificationIcon(
     metaDataName: 'com.taxitexi.texi_driver_app.service.FG_NOTIFICATION_ICON',
     backgroundColor: AppColors.primary,
@@ -57,7 +52,6 @@ class DriverForegroundSession {
     return l10n.driverForegroundNotifyBodySearching;
   }
 
-  /// Idempotente: puede llamarse desde [main] y/o antes del primer [sync].
   Future<void> ensureInitializedAndroid() async {
     if (!Platform.isAndroid || _initialized) return;
 
@@ -93,11 +87,6 @@ class DriverForegroundSession {
     debugPrint('[DriverForeground] init Android OK.');
   }
 
-  /// Arranca, actualiza o detiene el foreground service.
-  ///
-  /// [availabilitySessionActive]: el conductor sigue queriendo estar disponible
-  /// (switch ON), **aunque el socket esté reconectando** tras segundo plano.
-  /// No confundir con `state.online` del socket.
   Future<void> sync({
     required bool availabilitySessionActive,
     required int pendingOfferCount,
@@ -190,7 +179,6 @@ class DriverForegroundSession {
     }
   }
 
-  /// El servicio pide token nuevo tras un 401. No cierra la sesión.
   static void _onTaskData(Object data) {
     if (data is! Map || data['type'] != 'presence_unauthorized') return;
     unawaited(instance._refreshPresenceToken());
@@ -209,7 +197,6 @@ class DriverForegroundSession {
     await _sendPresenceConfig(enabled: true);
   }
 
-  /// Solo mientras espera solicitudes. Con viaje activo el isolate no late.
   Future<void> _sendPresenceConfig({required bool enabled}) async {
     if (!Platform.isAndroid) return;
     if (!await FlutterForegroundTask.isRunningService) return;
@@ -233,7 +220,6 @@ void _driverForegroundEntryPoint() {
   FlutterForegroundTask.setTaskHandler(_DriverForegroundTaskHandler());
 }
 
-/// Latido HTTP de solicitudes. El socket y el viaje activo siguen en el isolate principal.
 class _DriverForegroundTaskHandler extends TaskHandler {
   bool _enabled = false;
   String? _baseUrl;
@@ -288,8 +274,7 @@ class _DriverForegroundTaskHandler extends TaskHandler {
       if (res.statusCode == 401) {
         _signalUnauthorized();
       }
-    } catch (_) {
-      // El siguiente ciclo reintenta. No se registra el token.
+    } catch (_) { // ignore: empty_catches
     } finally {
       _inFlight = false;
     }

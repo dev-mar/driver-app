@@ -1,6 +1,5 @@
 import '../login/driver_realtime_state.dart';
 
-/// Estado derivado de home (mapa vs lista, gates, reconexión) sin mutación de UI.
 class DriverHomeViewState {
   const DriverHomeViewState({
     required this.shouldShowMap,

@@ -28,8 +28,6 @@ plugins {
     id("com.android.settings")
 }
 
-// R8 en JVM propia con heap dedicado (evita OOM en :app:minifyReleaseWithR8 en Windows).
-// https://developer.android.com/build/r8-execution-profiles
 android {
     execution {
         profiles {

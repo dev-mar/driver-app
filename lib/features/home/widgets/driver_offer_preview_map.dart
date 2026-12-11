@@ -7,7 +7,6 @@ import '../../../gen_l10n/app_localizations.dart';
 import '../../login/driver_trip_marker.dart';
 import '../../login/driver_trip_offer.dart';
 
-/// Mapa de previsualización: no navega, no cambia disponibilidad ni acepta el viaje.
 class DriverOfferPreviewMap extends StatefulWidget {
   const DriverOfferPreviewMap({
     super.key,

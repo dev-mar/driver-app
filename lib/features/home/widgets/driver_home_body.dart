@@ -22,7 +22,6 @@ import 'driver_offer_card.dart';
 import 'driver_trip_cancel_reason.dart';
 import 'driver_trip_cancel_reason_sheet.dart';
 
-/// Vista mapa + tarjeta retraíble del viaje activo.
 class DriverHomeActiveTripView extends ConsumerWidget {
   const DriverHomeActiveTripView({
     super.key,
@@ -102,7 +101,6 @@ class DriverHomeActiveTripView extends ConsumerWidget {
   }
 }
 
-/// Lista de disponibilidad, gates y ofertas pendientes (home sin mapa).
 class DriverHomeRequestsPanel extends ConsumerStatefulWidget {
   const DriverHomeRequestsPanel({
     super.key,

@@ -1,4 +1,3 @@
-# Verifica que un APK prod no embeba hosts legacy de API (api.prod*).
 param(
   [Parameter(Mandatory = $true)]
   [string]$ApkPath,

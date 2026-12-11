@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_colors.dart';
 
-/// Degradado horizontal en bordes para listas scrollables (p. ej. pills de color).
 class HorizontalEdgeFade extends StatelessWidget {
   const HorizontalEdgeFade({
     super.key,

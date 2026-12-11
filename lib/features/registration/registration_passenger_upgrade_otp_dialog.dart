@@ -154,8 +154,7 @@ class _PassengerUpgradeInboundDialogState
     try {
       await HapticFeedback.lightImpact();
       await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {
-      // El usuario puede reintentar con el botón.
+    } catch (_) { // ignore: empty_catches
     } finally {
       if (mounted) setState(() => _opening = false);
     }

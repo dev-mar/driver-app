@@ -3,7 +3,6 @@ part of 'driver_realtime_controller.dart';
 mixin _DriverRealtimeSessionMixin on StateNotifier<DriverRealtimeState> {
   DriverRealtimeController get _rt => this as DriverRealtimeController;
 
-  /// `connection:ack.profile`: nombre, vehículo y valoración para el mini perfil del home.
   void _applyProfileFromAck(Map<String, dynamic> data) {
     final profileRaw = data['profile'];
     if (profileRaw is! Map) return;
@@ -135,14 +134,12 @@ mixin _DriverRealtimeSessionMixin on StateNotifier<DriverRealtimeState> {
         );
       }
       _rt._lastDriverPhotoRefreshAt = DateTime.now();
-    } catch (_) {
-      // Fallo silencioso: la UI conserva última foto válida/fallback.
+    } catch (_) { // ignore: empty_catches
     } finally {
       _rt._isRefreshingDriverPhoto = false;
     }
   }
 
-  /// [forceOffline]: logout u otros casos que deben cortar sesión aunque haya viaje activo.
   Future<void> setOnline(bool value, {bool forceOffline = false}) async {
     if (value == state.online &&
         !state.connecting &&
@@ -225,7 +222,6 @@ mixin _DriverRealtimeSessionMixin on StateNotifier<DriverRealtimeState> {
     }
   }
 
-  /// Sincroniza gates operativos desde backend antes de intentar pasar a online.
   Future<void> refreshGoOnlineGuards() async {
     try {
       final sm = await _rt._tripRest.fetchGoOnlineStatusRaw();
@@ -278,8 +274,7 @@ mixin _DriverRealtimeSessionMixin on StateNotifier<DriverRealtimeState> {
         creditsOnlineGateEnabled: creditsGateOn,
         errorCode: clearBlockedError ? null : state.errorCode,
       );
-    } catch (_) {
-      // No bloquea el flujo si falla sync.
+    } catch (_) { // ignore: empty_catches
     }
   }
 
@@ -463,7 +458,7 @@ mixin _DriverRealtimeSessionMixin on StateNotifier<DriverRealtimeState> {
       _rt._suppressNextDisconnectHandling = true;
       _rt._socket?.disconnect();
       _rt._socket?.dispose();
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
     _rt._socket = null;
 
     if (_rt._disposed) {
@@ -520,12 +515,10 @@ mixin _DriverRealtimeSessionMixin on StateNotifier<DriverRealtimeState> {
                   ? null
                   : state.errorCode),
       );
-    } catch (_) {
-      /* best-effort */
+    } catch (_) { // ignore: empty_catches
     }
   }
 
-  /// Tras un viaje: no reabrir matching si el saldo quedó bajo el mínimo.
   Future<void> _requestAvailableAfterTripIfCreditsAllow() async {
     await _refreshDriverAppCreditsBalance();
     if (_rt._disposed) return;
@@ -571,7 +564,6 @@ mixin _DriverRealtimeSessionMixin on StateNotifier<DriverRealtimeState> {
     unawaited(_syncDriverForegroundSession());
   }
 
-  /// Fuerza sincronización de viaje activo vía reconexión (connection:ack).
   Future<void> syncActiveTripFromApi({bool force = false}) async {
     if (_rt._disposed) return;
     if (!force && state.activeTrip != null) return;

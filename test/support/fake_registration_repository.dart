@@ -2,7 +2,6 @@ import 'package:dio/dio.dart';
 import 'package:texi_driver_app/features/registration/driver_registration_models.dart';
 import 'package:texi_driver_app/features/registration/driver_registration_repository.dart';
 
-/// Evita HTTP real en tests (Dio dejaba timers pendientes).
 class FakeRegistrationRepository extends DriverRegistrationRepository {
   FakeRegistrationRepository()
       : super(

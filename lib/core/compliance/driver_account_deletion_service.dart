@@ -60,7 +60,6 @@ class DriverAccountDeletionFailure extends DriverAccountDeletionResult {
   final String? code;
 }
 
-/// Self-service eliminación de cuenta conductor (ventana de gracia).
 class DriverAccountDeletionService {
   DriverAccountDeletionService({
     DriverApiClient? apiClient,

@@ -1,6 +1,5 @@
 import '../../features/session/driver_operational_profile.dart';
 
-/// Evita llamadas repetidas a [GET /api/v2/driver/me-profile] en redirects de GoRouter.
 class DriverRegistrationResumeGate {
   DriverRegistrationResumeGate._();
 
@@ -11,7 +10,6 @@ class DriverRegistrationResumeGate {
   static DriverOperationalProfile? _profile;
   static bool _fetchFailed = false;
 
-  /// Si el conductor cierra el alta de vehículo, no reabrirla hasta un login nuevo.
   static bool _skipVehicleFormThisSession = false;
 
   static void invalidate({bool resetVehicleFormSkip = false}) {
@@ -49,7 +47,7 @@ class DriverRegistrationResumeGate {
 
   static bool _wizardNeeded(DriverOperationalProfile p) {
     var need = p.needsResumeRegistration;
-    // Identidad/licencia/activación: forzar asistente. Vehículo (paso ≥4) va por addVehicleOnly.
+
     final s = p.suggestedClientStep;
     if (need && s != null && s >= 4) {
       need = false;
@@ -57,14 +55,12 @@ class DriverRegistrationResumeGate {
     return need;
   }
 
-  /// `true` si el conductor debe completar documentos/activación antes de operar.
   static Future<bool> needsResume() async {
     final p = await _loadProfile();
     if (p == null) return false;
     return _wizardNeeded(p);
   }
 
-  /// Mismo criterio que el banner del home: cuenta activa y cero vehículos vivos.
   static Future<bool> needsVehicleFormAutoOpen() async {
     if (_skipVehicleFormThisSession) return false;
     final p = await _loadProfile();
@@ -73,16 +69,11 @@ class DriverRegistrationResumeGate {
     return p.needsVehicleRegistration;
   }
 
-  /// Destino tras login / sesión restaurada.
-  /// Identidad/licencia pendientes → wizard. Si solo falta vehículo → home;
-  /// el formulario se abre desde el home (loading + me-profile), no en este redirect.
   static Future<String> nextPostAuthLocation() async {
     if (await needsResume()) return wizardLocation;
     return '/home';
   }
 
-  /// Redirect desde `/home` (u otras) hacia el alta de documentos. No pisa `/register`
-  /// ni abre el formulario de vehículo aquí (reusar `/register` dejaba el resumen).
   static Future<String?> registerRedirectFrom(String location) async {
     if (location.startsWith('/register')) return null;
     if (await needsResume()) return wizardLocation;

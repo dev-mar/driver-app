@@ -4,7 +4,6 @@ import 'driver_registration_draft_store.dart';
 import 'registration_flow_bindings.dart';
 import 'registration_flow_draft.dart';
 
-/// Persistencia y restauración del borrador local del registro.
 class RegistrationFlowDraftService {
   RegistrationFlowDraftService({
     required this.form,
@@ -122,7 +121,7 @@ class RegistrationFlowDraftService {
     if (suppressDraftSave || !isMounted()) return;
     try {
       await commitSnapshot(capture());
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
   }
 
   Future<void> restoreIntoForm(
@@ -214,6 +213,6 @@ class RegistrationFlowDraftService {
       if (isMounted()) {
         await commitSnapshot(capture());
       }
-    } catch (_) {}
+    } catch (_) {} // ignore: empty_catches
   }
 }

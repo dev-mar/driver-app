@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// Glifo compacto estilo WhatsApp, alineado a la paleta del hub Club.
 class ClubWhatsAppIcon extends StatelessWidget {
   const ClubWhatsAppIcon({
     super.key,

@@ -11,7 +11,6 @@ import '../../login/driver_realtime_state.dart';
 
 enum DriverCreditsNoticeVariant { warning, blocked }
 
-/// Aviso compacto de créditos (home y post-viaje). Copy corto + CTA recargar.
 class DriverCreditsNoticeCard extends StatelessWidget {
   const DriverCreditsNoticeCard({
     super.key,

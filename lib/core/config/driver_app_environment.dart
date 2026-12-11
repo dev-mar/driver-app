@@ -1,17 +1,10 @@
 import 'package:flutter/foundation.dart';
 
-/// Entorno de compilación de la app conductor.
-///
-/// Override explícito: `--dart-define=TEXI_APP_ENV=dev|prod`
-///
-/// Matriz dev/prod (credenciales separadas, solo reemplazar en prod):
-/// `.cursor/functional-modules/driver-operations/driver-app-credentials-matrix.md`
 enum DriverAppEnvironmentKind {
   dev,
   prod,
 }
 
-/// Configuración compile-time dev/prod (URLs, flags de QA y registro).
 class DriverAppEnvironment {
   DriverAppEnvironment._();
 
@@ -35,10 +28,8 @@ class DriverAppEnvironment {
     defaultValue: false,
   );
 
-  /// Host pre-prod por defecto (solo entorno dev).
   static const String devBackendDefault = 'https://api.dev.taxitexi.com';
 
-  /// API prod canónica (REST + Socket.IO). No confundir con `api-prod` (panel admin).
   static const String prodBackendCanonical =
       'https://api-prodtx.taxitexi.com';
 
@@ -59,8 +50,6 @@ class DriverAppEnvironment {
 
   static bool get isProd => kind == DriverAppEnvironmentKind.prod;
 
-  /// Origen HTTPS del backend (REST + Socket.IO). En prod es obligatorio
-  /// `--dart-define=TEXI_BACKEND_BASE_URL=...` (no default a api.dev).
   static String get backendBaseUrl {
     final override = _backendUrlRaw.trim();
     if (override.isNotEmpty) {
@@ -77,10 +66,8 @@ class DriverAppEnvironment {
     );
   }
 
-  /// Herramientas internas visibles (menú QA, rutas labs).
   static bool get showsInternalToolsByDefault => internalToolsDartDefine || isDev;
 
-  /// KYC: galería deshabilitada en prod aunque el dart-define la habilite.
   static bool get registrationAllowGallery =>
       isDev && _registrationAllowGalleryDefine;
 
@@ -107,7 +94,6 @@ class DriverAppEnvironment {
     }
   }
 
-  /// En prod, corrige hosts legacy compilados por error al canónico `api-prodtx`.
   static String _resolveProdBackendOverride(String url) {
     final trimmed = url.trim();
     final parsed = Uri.tryParse(trimmed);
@@ -118,7 +104,6 @@ class DriverAppEnvironment {
     return trimmed;
   }
 
-  /// Rechaza panel admin y hosts prod con punto (convención descartada).
   static bool _isInvalidProdBackendHost(String host) {
     final h = host.toLowerCase();
     if (h == 'api-prod.taxitexi.com') return true;

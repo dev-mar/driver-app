@@ -1,7 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
-/// `X-Request-Id` + logs mínimos en debug (sin datos sensibles ni cuerpos grandes).
 final class DriverRegistrationRequestIdInterceptor extends Interceptor {
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {

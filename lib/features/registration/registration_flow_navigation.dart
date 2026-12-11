@@ -71,7 +71,7 @@ Future<void> handleRegistrationGoBack({
   required Future<void> Function() persistDraft,
   void Function()? refreshUi,
 }) async {
-  // Solo lectura desde perfil: cerrar sin purga.
+
   if (mode.profileReadOnly) {
     if (context.canPop()) {
       context.pop();
@@ -92,7 +92,6 @@ Future<void> handleRegistrationGoBack({
   );
   if (!confirmed || !context.mounted) return;
 
-  // Completar bloque desde perfil: salir sin borrar cuenta.
   if (mode.profileCompletionUx) {
     await _clearLocalRegistrationDrafts();
     if (!context.mounted) return;
@@ -104,7 +103,6 @@ Future<void> handleRegistrationGoBack({
     return;
   }
 
-  // Solo galería de un vehículo ya existente: no archivar el vehículo.
   if (mode.galleryCompletionOnly) {
     await _clearLocalRegistrationDrafts();
     notifier.resetFlow();
@@ -126,8 +124,7 @@ Future<void> handleRegistrationGoBack({
       try {
         await repo.archiveVehicleInProgress(carId);
       } catch (e) {
-        // Best-effort: no dejar al usuario atrapado en el asistente.
-        // El servidor puede fallar por carrera/estado; igual limpiamos local y vamos a home.
+
         final msg = e.toString().toLowerCase();
         final softIgnore = msg.contains('vehicle_asset_not_found') ||
             msg.contains('vehicle_archive_not_allowed') ||
@@ -148,19 +145,18 @@ Future<void> handleRegistrationGoBack({
     await _clearLocalRegistrationDrafts();
     notifier.resetFlow();
     if (!context.mounted) return;
-    // Alta/cancel de vehículo: home + banner. No reabrir el formulario en esta sesión.
+
     DriverRegistrationResumeGate.skipVehicleFormThisSession();
     context.goNamed(AppRouter.home);
     return;
   }
 
-  // Registro de cuenta (pasos 0–3): limpiar usuario pending en servidor si hay sesión.
   final hasSession = (flow.userUuid != null && flow.userUuid!.trim().isNotEmpty);
   if (hasSession) {
     try {
       await repo.abortRegistrationSession();
     } catch (e) {
-      // Si aún no hay datos en servidor (o ya no es pending), seguimos con limpieza local.
+
       final msg = e.toString().toLowerCase();
       final softIgnore = msg.contains('reg_abort_not_found') ||
           msg.contains('reg_abort_not_allowed') ||
@@ -183,7 +179,7 @@ Future<void> handleRegistrationGoBack({
   await _clearLocalRegistrationDrafts();
   try {
     await ref.read(driverRealtimeProvider.notifier).setOnline(false, forceOffline: true);
-  } catch (_) {}
+  } catch (_) {} // ignore: empty_catches
   await ref.read(driverLoginControllerProvider.notifier).logout();
   await repo.clearStoredAuthTokens();
   notifier.resetFlow();

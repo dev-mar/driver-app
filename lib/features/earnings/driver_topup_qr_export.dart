@@ -8,7 +8,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/utils/money_formatter.dart';
 import 'driver_credits_topup_models.dart';
 
-/// Descarga el QR a un archivo temporal para guardar o compartir.
 Future<File> downloadDriverTopupQrFile(DriverTopupPackage pkg) async {
   final url = pkg.qrImageUrl?.trim() ?? '';
   if (url.isEmpty) {
@@ -38,7 +37,6 @@ Future<void> shareDriverTopupQrFile(File file, DriverTopupPackage pkg) async {
   );
 }
 
-/// Guarda en la galería / fotos del dispositivo (sin permiso de lectura amplio).
 Future<DriverTopupQrSaveResult> saveDriverTopupQrToGallery(File file) async {
   final hasAccess = await Gal.hasAccess(toAlbum: true);
   if (!hasAccess) {

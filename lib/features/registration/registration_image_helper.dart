@@ -12,37 +12,14 @@ import '../../gen_l10n/app_localizations.dart';
 import 'registration_image_isolate_codec.dart';
 import 'widgets/registration_photo_review_sheet.dart';
 
-// ---------------------------------------------------------------------------
-// Registro conductor — captura + compresión JPEG (isolate principal) y Base64
-// vía `registration_image_isolate_codec.dart` ([compute]).
-//
-// Identidad / licencia: captura **alta pero acotada** en el picker (evita OOM
-// al abrir [ImageCropper] con sensores 48–200 MP), recorte opcional y salida
-// del crop limitada (`maxWidth`/`maxHeight` en cropImage), luego compresión final.
-// Sin tope en picker, muchos dispositivos **cierran la app** al aceptar la foto.
-// Si falla o no cabe bajo el tope KB, se reintenta **una vez** en modo compatible
-// (picker ya limitado al borde final `edge`).
-//
-// Backend: documentos usan `*_storage_key` cuando el presign de registro responde; la galería
-// vehículo la arma `driver_registration_controller` **siempre** intentando presign por ítem
-// (`POST .../vehicles/media/presign` + PUT S3) antes de `image` inline en JSON.
-//
-// - [document]: carnet identidad / licencia (legibilidad).
-// - [facePortrait]: selfie face_image.
-// - [vehicleAngle]: 4 fotos; captura + hoja «revisar» (conservar / cambiar / recortar) + UCrop si aplica.
-// ---------------------------------------------------------------------------
-
-/// Carnet / licencia (2 por POST o 2 de 3 en identidad).
 const int kDriverRegistrationDocImageMaxBytes = 620 * 1024;
 const double kDriverRegistrationDocImageMaxEdgePx = 1400;
 const int kDriverRegistrationDocImageQuality = 66;
 
-/// Selfie verificación (acompaña 2 carnets en el mismo JSON).
 const int kDriverRegistrationFaceImageMaxBytes = 320 * 1024;
 const double kDriverRegistrationFaceImageMaxEdgePx = 640;
 const int kDriverRegistrationFaceImageQuality = 52;
 
-/// Una de las 4 vistas del vehículo en un solo POST.
 const int kDriverRegistrationVehicleImageMaxBytes = 450 * 1024;
 const double kDriverRegistrationVehicleImageMaxEdgePx = 1100;
 const int kDriverRegistrationVehicleImageQuality = 62;
@@ -50,22 +27,15 @@ const int kDriverRegistrationVehicleImageQuality = 62;
 const int kDriverRegistrationCompressExtraPasses = 5;
 const int kDriverRegistrationCompressExtraPassesFullCapture = 8;
 
-/// Borde largo máximo en **picker** antes del recorte (documento / licencia).
-/// Por debajo de ~3k px suele ser estable con UCrop + cámaras modernas.
 const double kDriverRegistrationPickerSafeMaxEdgeDocument = 2560;
 
-/// Igual para selfie (menos píxeles = menos RAM en crop cuadrado).
 const double kDriverRegistrationPickerSafeMaxEdgeFace = 1920;
 
-/// Vistas del vehículo (cuatro fotos): mismo tope seguro que documento antes del recorte.
 const double kDriverRegistrationPickerSafeMaxEdgeVehicle = 2560;
 
-/// Tope de salida del **crop** (reduce bitmap intermedio en UCrop y peso del JSON).
 const int kDriverRegistrationCropMaxOutputEdgeDocument = 2800;
 const int kDriverRegistrationCropMaxOutputEdgeFace = 1600;
 
-/// Desactivar captura full-res (documento + selfie) con:
-/// `--dart-define=DRIVER_REGISTRATION_FULL_RES_CAPTURE=false`
 const bool kDriverRegistrationFullResCaptureEnabled = bool.fromEnvironment(
   'DRIVER_REGISTRATION_FULL_RES_CAPTURE',
   defaultValue: true,
@@ -83,22 +53,17 @@ const bool kDriverDocumentCropEnabled = bool.fromEnvironment(
   defaultValue: true,
 );
 
-/// Recorte UCrop en fotos de vehículo (alinear con documento/selfie).
 const bool kDriverVehicleCropEnabled = bool.fromEnvironment(
   'DRIVER_VEHICLE_CROP_ENABLED',
   defaultValue: true,
 );
 
-/// KYC: por defecto **solo cámara**. Galería solo en dev si
-/// `--dart-define=DRIVER_REGISTRATION_ALLOW_GALLERY=true` (forzado off en prod).
 bool get kDriverRegistrationAllowGalleryPicker =>
     DriverAppEnvironment.registrationAllowGallery;
 
 const Color _kCropToolbarBg = Color(0xFFFFFFFF);
 const Color _kCropToolbarFg = Color(0xFF1C1B1F);
 
-/// Chrome compartido documento vs selfie (misma barra inferior en Android; iOS en nav).
-/// Tema de actividad UCrop: `android/app/src/main/res/values/themes_ucrop.xml` + manifest.
 List<PlatformUiSettings> _registrationCropUiSettings({
   required String title,
   required bool isSquarePortrait,
@@ -198,24 +163,19 @@ Future<String> _maybeCropVehicleImagePath(String sourcePath, String title) async
   }
 }
 
-/// Qué tipo de foto se está cargando (define tope y resolución por defecto).
 enum DriverRegistrationImageKind {
-  /// Frente/dorso documento identidad o licencia.
+
   document,
 
-  /// `face_image` en paso identidad.
   facePortrait,
 
-  /// Fotos de ángulos del auto (4 en un request).
   vehicleAngle,
 }
 
-/// Cómo capturar **antes** del recorte ([ImageCropper]) y la compresión final.
 enum DriverRegistrationImageCaptureStrategy {
-  /// Captura alta con tope seguro en picker (no ilimitada) + crop + compresión final.
+
   fullResolutionThenCompress,
 
-  /// Pide al picker limitar ya al borde final del producto (`edge`, p. ej. 1400 px doc).
   pickerPrefiltered,
 }
 
@@ -268,7 +228,6 @@ DriverRegistrationImageCaptureStrategy _defaultCaptureStrategyForKind(
   return DriverRegistrationImageCaptureStrategy.fullResolutionThenCompress;
 }
 
-/// Primera pasada JPEG desde archivo de recorte/cámara (plugin puede devolver null en HEIC/raros).
 Future<Uint8List> _decodePathToJpegBytes(
   String path,
   XFile xfile,
@@ -285,7 +244,7 @@ Future<Uint8List> _decodePathToJpegBytes(
       keepExif: false,
     );
     if (out != null && out.isNotEmpty) return out;
-  } catch (_) {}
+  } catch (_) {} // ignore: empty_catches
   try {
     final raw = await File(path).readAsBytes();
     if (raw.isEmpty) return Uint8List(0);
@@ -297,7 +256,7 @@ Future<Uint8List> _decodePathToJpegBytes(
       format: CompressFormat.jpeg,
       keepExif: false,
     );
-  } catch (_) {}
+  } catch (_) {} // ignore: empty_catches
   final fallback = await xfile.readAsBytes();
   return Uint8List.fromList(fallback);
 }
@@ -404,7 +363,6 @@ Future<String?> _pickImageAsBase64OneStrategy(
     XFile? xfile = await pickOnce();
     if (xfile == null) return null;
 
-    // Deja que la actividad nativa de la cámara libere recursos antes del sheet / UCrop.
     await Future<void>.delayed(const Duration(milliseconds: 160));
 
     Future<String> runCrop(String path) async {
@@ -519,14 +477,6 @@ Future<String?> _pickImageAsBase64OneStrategy(
   }
 }
 
-/// Codifica JPEG (sin EXIF) a Base64 crudo. [kind] ajusta peso y borde según el paso.
-///
-/// Tras la captura se muestra una **hoja de revisión** (usar / otra foto / recortar); el
-/// recorte UCrop solo si el usuario elige editar (o si los flags `*_CROP_ENABLED` lo permiten).
-///
-/// [captureStrategy] por defecto: con full-res habilitado, documento, selfie y vehículo usan
-/// **captura alta acotada** en picker (~2560 px borde largo salvo selfie 1920) + compresión
-/// final y reintento compatible si falla.
 Future<String?> pickImageAsBase64(
   BuildContext context, {
   DriverRegistrationImageKind kind = DriverRegistrationImageKind.document,
@@ -564,8 +514,6 @@ Future<String?> pickImageAsBase64(
   return null;
 }
 
-/// Fuerza el modo **picker prefiltado** (una sola pasada). Útil si el usuario quiere
-/// repetir la carga con menos resolución inicial sin tocar defines.
 Future<String?> pickImageAsBase64PickerPrefiltered(
   BuildContext context, {
   DriverRegistrationImageKind kind = DriverRegistrationImageKind.document,

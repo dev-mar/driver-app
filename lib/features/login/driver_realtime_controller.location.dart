@@ -22,7 +22,6 @@ mixin _DriverRealtimeLocationMixin on StateNotifier<DriverRealtimeState> {
     }
   }
 
-  /// Confirma `available` con ack. Reintenta `RATE_LIMITED` (2 s en servidor).
   Future<void> _confirmAvailableWithRetry() async {
     if (_rt._disposed || _rt._userRequestedOffline) return;
     if (!_rt._availabilitySessionDesired) return;
@@ -107,7 +106,6 @@ mixin _DriverRealtimeLocationMixin on StateNotifier<DriverRealtimeState> {
     );
   }
 
-  /// Tras permisos/patrón el GPS suele estar frío: lastKnown + fix medio/alto.
   Future<bool> _pushBestEffortFix({required bool force}) async {
     if (_rt._disposed) return false;
     var emitted = false;
@@ -179,7 +177,6 @@ mixin _DriverRealtimeLocationMixin on StateNotifier<DriverRealtimeState> {
     return emitted;
   }
 
-  /// Si el switch ya está ON, reinyecta GPS + `available` (resume tras permisos).
   Future<void> _resyncMatchablePresence() async {
     if (_rt._disposed || _rt._userRequestedOffline) return;
     if (!_rt._availabilitySessionDesired) return;
@@ -232,7 +229,7 @@ mixin _DriverRealtimeLocationMixin on StateNotifier<DriverRealtimeState> {
       socket.emit('driver:heartbeat', {
         'clientTs': DateTime.now().toIso8601String(),
       });
-      // Redis GPS caduca si el conductor no se mueve (distanceFilter). Reenviar último fix.
+
       final lat = state.driverLat;
       final lng = state.driverLng;
       if (lat != null && lng != null) {

@@ -2309,11 +2309,26 @@ class AppLocalizationsEs extends AppLocalizations {
       'Datos como en la placa. Después subirás cuatro fotos del vehículo.';
 
   @override
+  String get driverRegIntroVehicleMoto =>
+      'Datos de la motocicleta, como en la placa. Después subirás cuatro fotos. No es un automóvil.';
+
+  @override
   String get driverRegSectionVehicleData => 'Datos del vehículo';
+
+  @override
+  String get driverRegSectionVehicleDataMoto => 'Datos de la motocicleta';
 
   @override
   String get driverRegSectionVehicleClassification =>
       'Clasificación del vehículo';
+
+  @override
+  String get driverRegSectionVehicleClassificationMoto =>
+      'Clasificación de la motocicleta';
+
+  @override
+  String get driverRegMotoIdentityNote =>
+      'Esta unidad queda como motocicleta: dos ruedas, un acompañante y el servicio Moto. No se registra como automóvil.';
 
   @override
   String get driverRegFieldVehicleType => 'Tipo de vehículo';
@@ -2485,10 +2500,16 @@ class AppLocalizationsEs extends AppLocalizations {
   String get driverRegHintBrandExample => 'Ej. Toyota';
 
   @override
+  String get driverRegHintBrandExampleMoto => 'Ej. Yamaha';
+
+  @override
   String get driverRegFieldModel => 'Modelo';
 
   @override
   String get driverRegHintModelExample => 'Ej. Corolla';
+
+  @override
+  String get driverRegHintModelExampleMoto => 'Ej. NMAX';
 
   @override
   String get driverRegFieldYear => 'Año';
@@ -2516,6 +2537,20 @@ class AppLocalizationsEs extends AppLocalizations {
   String get driverRegHintPlateExample => 'Ej. ABC1231';
 
   @override
+  String get driverRegHintPlateExampleMoto => 'Ej. ABC12';
+
+  @override
+  String get driverRegHintPlateExampleCoCar => 'Ej. ABC123';
+
+  @override
+  String get driverRegValidationPlateMotoCo =>
+      'La placa de motocicleta en Colombia son tres letras y dos números.';
+
+  @override
+  String get driverRegValidationPlateCarCo =>
+      'La placa de automóvil en Colombia son tres letras y tres números.';
+
+  @override
   String get driverRegHelperUppercaseSaved => 'Se registra en MAYÚSCULAS';
 
   @override
@@ -2527,6 +2562,10 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get driverRegHelperVehicleDocumentReference =>
       'Como en la tarjeta o documento del vehículo';
+
+  @override
+  String get driverRegHelperVehicleDocumentReferenceMoto =>
+      'Como en la tarjeta de la motocicleta';
 
   @override
   String get driverRegSectionInsuranceOwnership => 'Seguro y propiedad';
@@ -2555,7 +2594,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Una foto por cada lado del auto: frente, atrás, lateral izquierdo y lateral derecho. Buena luz y el vehículo completo en el encuadre.';
 
   @override
+  String get driverRegIntroVehiclePhotosMoto =>
+      'Una foto por cada lado de la motocicleta: frente, atrás, lateral izquierdo y lateral derecho. Buena luz y la moto completa en el encuadre.';
+
+  @override
   String get driverRegSectionVehicleViews => 'Vistas del vehículo';
+
+  @override
+  String get driverRegSectionVehicleViewsMoto => 'Vistas de la motocicleta';
 
   @override
   String get driverRegSubtitleVehicleViews =>

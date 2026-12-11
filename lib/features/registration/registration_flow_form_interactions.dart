@@ -10,7 +10,7 @@ Future<void> pickRegistrationDateToField({
   required RegistrationPersistDraft persistDraft,
   required bool Function() isMounted,
   bool future = false,
-  /// Fecha de nacimiento: tope = mayoría de edad (18 años).
+
   bool birthDate = false,
 }) async {
   final now = DateTime.now();

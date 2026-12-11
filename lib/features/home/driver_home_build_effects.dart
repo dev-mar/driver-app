@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../login/driver_realtime_controller.dart';
 import 'driver_home_view_state.dart';
 
-/// Efectos de build (post-frame): reconexión, rating sheet, wakelock.
 void runDriverHomeBuildEffects({
   required BuildContext context,
   required WidgetRef ref,
